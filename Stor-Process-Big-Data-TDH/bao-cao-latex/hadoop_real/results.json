@@ -1,0 +1,82 @@
+{
+ "in16_combiner": {
+  "map_in": 11014,
+  "map_out": 2102451,
+  "map_bytes": 17430510,
+  "materialized": 6487428,
+  "comb_in": 2102451,
+  "comb_out": 462144,
+  "red_in": 462144,
+  "shuffle": 6487428,
+  "red_out": 210852,
+  "maps": 17,
+  "reds": 4,
+  "ms": 61280,
+  "runs": 3,
+  "ms_all": [
+   61280,
+   54417,
+   63090
+  ]
+ },
+ "in16_khong": {
+  "map_in": 11014,
+  "map_out": 2102451,
+  "map_bytes": 17430510,
+  "materialized": 21635800,
+  "comb_in": 0,
+  "comb_out": 0,
+  "red_in": 2102451,
+  "shuffle": 21635800,
+  "red_out": 210890,
+  "maps": 16,
+  "reds": 4,
+  "ms": 40412,
+  "runs": 3,
+  "ms_all": [
+   38505,
+   40412,
+   90539
+  ]
+ },
+ "in4_combiner": {
+  "map_in": 11014,
+  "map_out": 2102451,
+  "map_bytes": 17430510,
+  "materialized": 4803841,
+  "comb_in": 2102451,
+  "comb_out": 318191,
+  "red_in": 318191,
+  "shuffle": 4803841,
+  "red_out": 210842,
+  "maps": 4,
+  "reds": 4,
+  "ms": 39200,
+  "runs": 3,
+  "ms_all": [
+   47874,
+   34341,
+   39200
+  ]
+ },
+ "in4_khong": {
+  "map_in": 11014,
+  "map_out": 2102451,
+  "map_bytes": 17430510,
+  "materialized": 21635512,
+  "comb_in": 0,
+  "comb_out": 0,
+  "red_in": 2102451,
+  "shuffle": 21635512,
+  "red_out": 210890,
+  "maps": 4,
+  "reds": 4,
+  "ms": 36986,
+  "runs": 3,
+  "ms_all": [
+   30585,
+   38890,
+   36986
+  ]
+ }
+}

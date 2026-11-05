@@ -1,0 +1,139 @@
+\chapter{MapReduce và YARN}
+\label{chuong:mr-yarn}
+
+\section{Mô hình lập trình MapReduce}
+
+MapReduce là mô hình lập trình phân tán mặc định của Hadoop, được Google đề xuất năm 2004 [2]. Người lập trình định nghĩa hai hàm, và theo bài báo gốc các kiểu của chúng là
+\begin{equation}
+  \text{map}: (k_1, v_1) \to \text{list}(k_2, v_2), \qquad
+  \text{reduce}: (k_2, \text{list}(v_2)) \to \text{list}(v_2).
+\end{equation}
+Phần còn lại, gồm phân chia công việc, phân phối tác vụ lên các node, thu gộp kết quả trung gian và xử lý lỗi, do framework đảm nhiệm. Ví dụ đếm từ của bài báo gốc (Đoạn mã~\ref{lst:wc}): hàm map xuất cặp $(w, \text{``1''})$ cho mỗi từ $w$ của tài liệu, hàm reduce cộng các giá trị cùng từ.
+
+\begin{listing}[H]
+\begin{minted}{text}
+map(String key, String value):          // key: tên tài liệu, value: nội dung
+  for each word w in value:
+    EmitIntermediate(w, "1");
+
+reduce(String key, Iterator values):    // key: một từ, values: danh sách số đếm
+  int result = 0;
+  for each v in values:
+    result += ParseInt(v);
+  Emit(AsString(result));
+\end{minted}
+\caption{Mã giả đếm từ, gõ lại theo Dean, Ghemawat [2], mục 2.1.}
+\label{lst:wc}
+\end{listing}
+
+\section{Luồng thực thi}
+
+Hình~\ref{fig:mr-exec} cho thấy một job đi qua sáu bước, đánh số giống Figure 1 của bài báo [2]:
+\begin{enumerate}
+  \item \textbf{Input split}: dữ liệu trên HDFS chia thành các split, mỗi split giao cho một map task, ưu tiên chạy ở node đang giữ block (\textit{data locality}).
+  \item \textbf{Map}: mỗi map task đọc từng bản ghi, gọi hàm map, sinh các cặp $(k_2, v_2)$ trung gian, ghi ra \textbf{đĩa cục bộ} của node chạy map.
+        \textbf{Combiner} (nếu có) gộp cục bộ trước để giảm dữ liệu phải truyền.
+  \item \textbf{Shuffle}: cặp trung gian được chia theo khoá cho các reducer, thường theo $\text{hash}(k_2) \bmod R$ ($R$ là số reducer). Mỗi reducer kéo phần của mình qua mạng
+        từ các node chạy map (bước ``đọc từ xa'' trên hình). Đây là bước tốn kém nhất.
+  \item \textbf{Sort}: tại mỗi reducer, dữ liệu sắp theo khoá và gom thành $(k_2, [v_2, \dots])$.
+  \item \textbf{Reduce}: gọi hàm reduce cho từng khoá, ghi kết quả lên HDFS, mỗi reducer một tệp.
+  \item Tác vụ lỗi hoặc node hỏng được framework tự chạy lại. Master của hình tương ứng JobTracker của Hadoop 1.x, và ApplicationMaster trong YARN.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\adjustbox{max width=\linewidth}{\input{figures/tikz/mr_exec}}
+\caption[Luồng thực thi MapReduce: kết quả map nằm trên đĩa cục bộ, reducer đọc từ xa]{Luồng thực thi MapReduce, vẽ lại theo Dean, Ghemawat [2], Figure 1. Kết quả map ghi ra đĩa cục bộ (4) rồi reducer đọc từ xa (5); kết quả reduce ghi vào hệ tập tin toàn cục (6).}
+\label{fig:mr-exec}
+\end{figure}
+
+\paragraph{Ví dụ đếm từ, 2 split, 2 reducer.}
+Split 1 là ``hadoop hdfs hadoop'', split 2 là ``hdfs yarn hadoop''. Map 1 cho $(\text{hadoop},1)(\text{hdfs},1)(\text{hadoop},1)$; Map 2 cho $(\text{hdfs},1)(\text{yarn},1)(\text{hadoop},1)$.
+Sau shuffle và sort, giả sử reducer 1 nhận hadoop với danh sách $[1,1,1]$ và reducer 2 nhận hdfs với $[1,1]$, yarn với $[1]$. Reduce cho $(\text{hadoop},3)$, $(\text{hdfs},2)$, $(\text{yarn},1)$.
+Với Combiner dùng chính hàm cộng, Map 1 chỉ gửi $(\text{hadoop},2)(\text{hdfs},1)$ thay vì ba cặp.
+
+\paragraph{Giảm lưu lượng nhờ Combiner.} Nếu mỗi mapper sinh $n_i$ cặp nhưng chỉ có $D_i$ khoá phân biệt thì Combiner đổi lưu lượng từ $\sum_i n_i$ xuống $\sum_i D_i$.
+Ví dụ (minh hoạ): 3 mapper, mỗi mapper 3\,000 cặp $(w,1)$ nhưng chỉ 500 từ phân biệt:
+\begin{align*}
+\text{không Combiner:}\quad & 3 \times 3\,000 = 9\,000 \text{ cặp}, \\
+\text{có Combiner:}\quad & 3 \times 500 = 1\,500 \text{ cặp}, \\
+\text{mức giảm:}\quad & \frac{9\,000 - 1\,500}{9\,000} = 83{,}3\%.
+\end{align*}
+Combiner chỉ dùng được khi phép toán có tính kết hợp: trung bình của các trung bình con \emph{không} bằng trung bình toàn bộ (ví dụ $(10 \times 8{,}0 + 2 \times 6{,}0)/12 \approx 7{,}67$ chứ không phải $7{,}0$);
+phải truyền cặp (tổng, số lượng) rồi chia ở reducer.
+
+\paragraph{Ứng dụng tại Google.} Google dùng MapReduce để viết lại hệ thống đánh chỉ mục phục vụ tìm kiếm web: đầu vào là các tài liệu thu thập được, hơn 20 TB dữ liệu thô, và việc đánh chỉ mục chạy thành chuỗi từ năm đến mười job MapReduce [2]. Cũng theo bài báo đó, MapReduce còn được dùng cho học máy quy mô lớn, phân cụm tin tức, báo cáo các truy vấn phổ biến và tính toán trên đồ thị (Bảng~\ref{tab:ung-dung}).
+
+\section{Chịu lỗi và backup task}
+
+Ba lần chạy cùng bài sắp xếp 1 TB (Dean và Ghemawat, Figure 3) cho:
+\begin{align*}
+\text{bình thường:}\quad & 891\ \text{s}, \\
+\text{giết 200 trong 1746 worker:}\quad & 933\ \text{s}, \quad 933/891 \approx 1{,}05, \\
+\text{tắt backup task:}\quad & 1283\ \text{s}, \quad 1283/891 \approx 1{,}44.
+\end{align*}
+Mất $200/1746 \approx 11\%$ số worker chỉ làm job chậm $5\%$, vì tác vụ mất được chạy lại. Tắt backup task làm chậm tới $44\%$ vì vài task cuối kéo dài khoảng 300 giây sau khi gần mọi task khác đã xong:
+\textbf{máy chậm nguy hiểm hơn máy chết}. Hàm map và reduce là hàm thuần nên chạy lại hay chạy bản dự phòng không làm đổi kết quả; đầu ra map nằm trên đĩa cục bộ của máy chết nên mất,
+đầu ra reduce nằm trong hệ tập tin toàn cục nên còn nguyên.
+
+\section{Hạn chế của Hadoop 1.x và sự ra đời của YARN}
+
+Ở Hadoop 1.x, MapReduce vừa xử lý dữ liệu vừa tự quản lý tài nguyên và lập lịch trên cụm. JobTracker là một tiến trình duy nhất theo dõi mọi job và mọi task, nên vừa là điểm nghẽn
+vừa là điểm lỗi duy nhất; cả cụm chỉ phục vụ được MapReduce. Hadoop 2.x giới thiệu \textbf{YARN} để tách việc quản lý tài nguyên khỏi xử lý dữ liệu,
+biến Hadoop thành nền tảng tổng quát. Bản 2.0.0-alpha ra ngày 23/05/2012; bản ổn định đầu tiên 2.2.0 ra ngày 15/10/2013.
+Từ Hadoop 2.x, MapReduce chỉ còn là một trong các framework chạy trên YARN, dùng chung CPU và bộ nhớ với Spark, Flink và Tez. Bài báo YARN [15] cho biết Yahoo! đã chạy YARN trên toàn bộ các cụm của mình.
+
+\subsection{Kiến trúc}
+
+\begin{figure}[!htbp]
+\centering
+\adjustbox{max width=\linewidth}{\input{figures/tikz/yarn_arch}}
+\caption[Kiến trúc YARN: ResourceManager, NodeManager và ApplicationMaster]{Kiến trúc YARN và bốn bước của một ứng dụng: ResourceManager (toàn cục), NodeManager (mỗi node) và ApplicationMaster (mỗi ứng dụng). Nét đứt đỏ là yêu cầu của ApplicationMaster.}
+\label{fig:yarn}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{ResourceManager}: quản lý tài nguyên toàn cục (CPU, bộ nhớ), cấp phát cho mọi ứng dụng trên cụm.
+  \item \textbf{NodeManager}: tác nhân tại mỗi node, cấp container và giám sát việc thực thi tác vụ.
+  \item \textbf{ApplicationMaster}: mỗi ứng dụng có một cái riêng, lập lịch và phối hợp thực thi các tác vụ của chính ứng dụng đó trên các NodeManager.
+\end{itemize}
+(Giáo trình viết ``hai thành phần chính'' nhưng liệt kê ba; báo cáo nói ba.)
+
+Quy trình một ứng dụng (Hình~\ref{fig:yarn}): (1) client submit ứng dụng lên ResourceManager; (2) ResourceManager cấp container đầu tiên để khởi chạy ApplicationMaster;
+(3) ApplicationMaster xin ResourceManager thêm container trên các NodeManager phù hợp; (4) các tác vụ chạy trong những container đó, được NodeManager giám sát.
+Người dùng chỉ cần submit, không can thiệp vào việc cấp phát.
+
+\subsection{Chính sách lập lịch và công bằng max-min}
+
+ResourceManager cấu hình được nhiều chính sách: FIFO, Fair Scheduler, Capacity Scheduler. Capacity Scheduler chia cụm theo hàng đợi với tỉ lệ cố định
+(ví dụ phòng Data Engineering 60\%, Data Science 40\%). Fair Scheduler với một loại tài nguyên và trọng số bằng nhau chính là cấp phát \textbf{max-min công bằng} (progressive filling).
+
+Với $B$ container và nhu cầu $d_1, \dots, d_n$, cấp phát max-min là
+\begin{equation}
+  x_i = \min(d_i, \lambda), \qquad \lambda \text{ chọn sao cho } \sum_i x_i = \min\Big(B, \sum_i d_i\Big),
+\end{equation}
+nghĩa là nâng đều mức cấp cho các ứng dụng chưa đủ, ứng dụng đủ nhu cầu thì dừng nhận. Cách tìm $\lambda$: sắp xếp nhu cầu tăng dần; ứng dụng nào có $d_i$ nhỏ hơn mức chia đều thì được đủ,
+phần dư chia tiếp cho những ứng dụng còn lại.
+
+\paragraph{Ví dụ.} Cụm $B = 30$ container, ba job xin $(8, 14, 20)$, tổng yêu cầu $42 > 30$. Chia đều $30/3 = 10$ thì job 1 chỉ cần 8, dư 2. Còn $30 - 8 = 22$ container chia cho hai job còn lại:
+$\lambda = 22/2 = 11$, nhỏ hơn cả 14 và 20, nên cả hai nhận $11$:
+\[
+x = (8, 11, 11), \qquad 8 + 11 + 11 = 30 = B.
+\]
+Bảng~\ref{tab:demo-yarn} (Chương~\ref{chuong:demo}) tính lại kết quả này và nhiều trường hợp khác bằng mã.
+
+\subsection{Lợi ích của YARN}
+
+YARN cho MapReduce, Spark, Flink và Tez chạy chung một cụm, và chia tài nguyên giữa các nhóm bằng Fair Scheduler hoặc Capacity Scheduler (mục trên). Hive, Pig, Spark nhờ đó dùng chung một cụm thay vì mỗi công cụ một hạ tầng riêng.
+
+\section{MapReduce trong hệ sinh thái}
+
+MapReduce tích hợp chặt với HDFS (đọc ghi dữ liệu), với YARN (tài nguyên), và là engine thực thi phía sau nhiều công cụ: Hive dịch HiveQL thành job MapReduce,
+Pig dịch Pig Latin thành chuỗi job MapReduce, Sqoop dùng MapReduce chỉ gồm map task để nhập, xuất dữ liệu. Người dùng các công cụ này không cần biết MapReduce đang chạy phía dưới,
+nhưng mọi tác vụ của họ cuối cùng quy về job MapReduce. Hạn chế của MapReduce là độ trễ cao cho tác vụ lặp và tương tác, dẫn tới sự ra đời của Spark và Flink;
+MapReduce vẫn hợp với các job batch chạy một lượt, ví dụ ETL hằng đêm.
+
+\begin{caveat}[Vì sao ``vòng'' MapReduce đắt: nối sang Chương~\ref{chuong:chon-nguong}]
+Theo Hình~\ref{fig:mr-exec}, mỗi job ghi kết quả map lên đĩa cục bộ rồi reducer đọc từ xa qua mạng. Vì vậy mỗi vòng thêm vào một thuật toán phân tán là thêm một lần shuffle.
+Các bài báo của giảng viên đo độ phức tạp của thuật toán MPC bằng \emph{số vòng}: đó chính là số job MapReduce nối tiếp.
+\end{caveat}

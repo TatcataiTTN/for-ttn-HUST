@@ -1,0 +1,88 @@
+\chapter{HBase và Sqoop}
+\label{chuong:hbase-sqoop}
+
+\section{Apache HBase và mô hình Bigtable}
+
+HBase là cơ sở dữ liệu NoSQL phân tán chạy trên HDFS, thiết kế theo mô hình Bigtable của Google [3], thường gọi là ``cơ sở dữ liệu của Hadoop''. HBase lưu được bảng hàng tỷ dòng, hàng triệu cột và cho đọc ghi ngẫu nhiên theo khoá với độ trễ thấp.
+Nếu HDFS giống một hệ tập tin thì HBase giống một cơ sở dữ liệu đặt trên hệ tập tin đó, đọc ghi theo kiểu bảng.
+Mã nguồn mở của HBase do Powerset xây dựng cho bài toán xử lý ngôn ngữ tự nhiên; bản Apache 0.1.0 ra ngày 28/03/2008.
+
+\subsection{Mô hình dữ liệu}
+
+Bài báo Bigtable định nghĩa bảng là một ánh xạ đa chiều, thưa, phân tán, sắp xếp:
+\begin{equation}
+  (\text{row}: \text{string},\ \text{column}: \text{string},\ \text{time}: \text{int64}) \longrightarrow \text{string}.
+\end{equation}
+Cột được nhóm thành \textbf{column family}, đặt tên dạng \texttt{family:qualifier}; mỗi ô có thể có nhiều phiên bản gắn nhãn thời gian; các hàng sắp theo thứ tự từ điển của row key
+và không nhất thiết có giá trị ở mọi cột (hàng thưa). Bảng~\ref{tab:bigtable-model} là ví dụ của bài báo: bảng lưu trang web, row key là URL viết ngược (\texttt{com.cnn.www}) để các trang cùng tên miền nằm gần nhau.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Row key} & \textbf{contents:} & \textbf{anchor:cnnsi.com} & \textbf{anchor:my.look.ca} \\
+\midrule
+\texttt{com.cnn.www} & \texttt{"<html>..."} tại $t_3$, $t_5$, $t_6$ (ba phiên bản) & \texttt{"CNN"} tại $t_9$ & \texttt{"CNN.com"} tại $t_8$ \\
+\bottomrule
+\end{tabular}
+\caption[Bảng ví dụ lưu trang web: hai column family contents và anchor]{Bảng ví dụ lưu trang web, gõ lại theo Chang và cộng sự [3], Figure 1: hai column family \texttt{contents:} và \texttt{anchor:}; ô \texttt{contents:} có ba phiên bản.}
+\label{tab:bigtable-model}
+\end{table}
+
+\paragraph{Ứng dụng của Bigtable tại Google.} Bài báo [3] ghi hơn sáu mươi sản phẩm của Google dùng Bigtable, trong đó có Google Analytics, Google Finance, Orkut, Personalized Search, Writely và Google Earth. Bảng thống kê các bảng đang chạy thật trong bài báo ghi một bảng của Google Analytics có 200 TB, một bảng ảnh của Google Earth có 70 TB và bảng của Personalized Search có 4 TB.
+
+\subsection{Row key và hotspotting}
+
+HBase sắp hàng theo row key và chia thành region theo khoảng khoá. Nếu row key bắt đầu bằng thời gian ghi, mọi bản ghi mới luôn có khoá lớn nhất nên cùng rơi vào một region ở cuối bảng:
+một RegionServer quá tải trong khi các server khác nhàn rỗi (\textit{hotspotting}). Kỹ thuật \textbf{salting} thêm một tiền tố băm để rải đều:
+\begin{equation}
+  \text{rowkey} = \big(\text{hash}(\text{userid}) \bmod K\big)\ \text{``\_''}\ \text{timestamp}\ \text{``\_''}\ \text{userid}.
+\end{equation}
+Ví dụ (minh hoạ, $K = 4$, hàm băm là tổng mã ASCII): với \texttt{u8842}, tổng ASCII $= 117 + 56 + 56 + 52 + 50 = 331$ và $331 \bmod 4 = 3$, nên row key là \texttt{3\_20260115103000\_u8842}.
+Với \texttt{u1203}: $117 + 49 + 50 + 48 + 51 = 315$, $315 \bmod 4 = 3$, cùng salt (một va chạm, cho thấy salt chỉ rải đều \emph{về xác suất}).
+Cái giá của salting là truy vấn quét theo thời gian phải gửi tới $K$ tiền tố rồi gộp. Bảng~\ref{tab:demo-hbase} (Chương~\ref{chuong:demo}) cho thấy sự khác biệt trong mô phỏng.
+
+\subsection{HBase khác cơ sở dữ liệu quan hệ}
+
+HBase không phải RDBMS: không hỗ trợ SQL hay join phức tạp, không có transaction ACID đa bảng; truy vấn qua API lập trình (Java, REST, Thrift) hoặc các thao tác \texttt{scan}, \texttt{get}, \texttt{put} theo khoá.
+HBase phù hợp truy cập ngẫu nhiên theo khoá với khối lượng lớn (tra cứu, cập nhật theo userID) hơn là phân tích ad-hoc.
+
+\paragraph{Ứng dụng tại Facebook.} Giáo trình nêu ví dụ Facebook Messaging dùng HBase để lưu tin nhắn cho hàng trăm triệu người dùng. Bài báo của Facebook [14] mô tả đây là ứng dụng hướng người dùng đầu tiên của họ xây trên nền Hadoop, và giải thích vì sao họ chọn HBase thay vì Cassandra hay Voldemort.
+
+\subsection{HBase hay Cassandra}
+
+Bảng~\ref{tab:hbase-cassandra} đặt HBase cạnh Cassandra, một cơ sở dữ liệu NoSQL cũng lấy ý tưởng từ Bigtable nhưng thiết kế khác. Đây là so sánh của nhóm từ mô tả hai hệ thống, chỉ dòng cuối có nguồn bài báo.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.7cm}p{6.3cm}p{6.3cm}@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{HBase} & \textbf{Cassandra} \\
+\midrule
+Nhất quán & Mạnh trên từng hàng, vì mỗi region do một RegionServer phụ trách & Chỉnh được theo từng truy vấn (ONE, QUORUM, ALL) \\
+Kiến trúc & Master cộng RegionServer, dữ liệu nằm trên HDFS, cần ZooKeeper & Các node ngang hàng, mỗi node tự lưu trên đĩa cục bộ, không cần HDFS hay ZooKeeper \\
+Thiết kế khoá & Hàng sắp theo row key nên quét khoảng rẻ, nhưng khoá tăng dần gây hotspot (mục~6.1.2) & Khoá phân vùng được băm nên rải đều; quét khoảng chỉ trong một phân vùng \\
+Phù hợp với & Dữ liệu đã nằm ở HDFS, cần cả tra cứu theo khoá lẫn quét khoảng & Cụm nhiều trung tâm dữ liệu, ghi nhiều, cần luôn sẵn sàng \\
+Ví dụ chọn & Facebook Messages chọn HBase thay vì Cassandra [14] & --- \\
+\bottomrule
+\end{tabular}
+\caption{So sánh HBase với Cassandra theo bốn tiêu chí kỹ thuật và một ví dụ chọn.}
+\label{tab:hbase-cassandra}
+\end{table}
+
+\section{Apache Sqoop}
+
+Tên Sqoop ghép từ SQL và Hadoop. Đây là công cụ nhập, xuất dữ liệu hàng loạt giữa Hadoop và hệ quản trị cơ sở dữ liệu quan hệ (MySQL, PostgreSQL, Oracle, SQL Server). Sqoop khởi nguồn tại Cloudera,
+trở thành dự án Apache và về sau được chuyển vào Apache Attic (tháng 6/2021). Ví dụ ứng dụng (minh hoạ): mỗi đêm đẩy bảng đơn hàng từ cơ sở dữ liệu giao dịch sang HDFS để Hive tổng hợp, rồi xuất bảng kết quả ngược lại cho hệ thống báo cáo.
+
+\paragraph{Import} (RDBMS vào HDFS): Sqoop kết nối nguồn qua JDBC, chia dữ liệu theo điều kiện \texttt{WHERE} hoặc theo khoá chính, rồi khởi chạy một job MapReduce \textbf{chỉ gồm map task};
+mỗi map task nhập một phần bảng, chạy song song, ghi thẳng xuống HDFS (text, CSV, Avro, Parquet) hoặc vào Hive, HBase. \textbf{Export} theo chiều ngược lại: chia dữ liệu HDFS,
+mỗi map task đẩy một phần vào cơ sở dữ liệu bằng các lệnh \texttt{INSERT} theo lô.
+
+\paragraph{Cách Sqoop chia công việc.} Mặc định Sqoop lấy giá trị nhỏ nhất $lo$ và lớn nhất $hi$ của cột chia (\texttt{split-by}) rồi chia đều \emph{khoảng giá trị} cho $n$ mapper:
+\begin{equation}
+  \text{mapper } i \text{ nhận khoá trong } \Big[\, lo + i\,w,\ lo + (i+1)\,w \Big), \qquad w = \frac{hi - lo + 1}{n}, \quad i = 0, \dots, n-1.
+\end{equation}
+Nếu khoá lệch, một mapper có thể nhận phần lớn số dòng; Bảng~\ref{tab:demo-sqoop} cho một mapper nhận 3\,423 trên 4\,000 dòng ($85{,}6\%$) và cách chữa là chia theo số dòng.

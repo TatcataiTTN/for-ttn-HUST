@@ -1,0 +1,38 @@
+% Lộ trình công nghệ bốn nhánh, vẽ lại bằng TikZ (chữ 8 pt). Nét đứt xám: ý tưởng từ bài báo; nét liền màu: phụ thuộc lúc chạy.
+\begin{tikzpicture}[>=Stealth, font=\scriptsize, x=1cm, y=1cm,
+  dot/.style={circle, minimum size=0.22cm, inner sep=0pt},
+  key/.style={circle, minimum size=0.3cm, inner sep=0pt},
+  idea/.style={->, dashed, black!55, thin, shorten >=3pt, shorten <=3pt},
+  run/.style={->, thick, shorten >=3pt, shorten <=3pt}]
+  \definecolor{lgoogle}{HTML}{2B5CE6}\definecolor{lcore}{HTML}{0F9D58}\definecolor{lstream}{HTML}{C2255C}\definecolor{ltool}{HTML}{D98E00}
+  % lưới năm và nhãn năm
+  \foreach \yr in {2002,...,2012}{
+    \draw[black!15] ({2.4+(\yr-2002)*1.05},-0.4) -- ({2.4+(\yr-2002)*1.05},6.6);
+    \node[black!70] at ({2.4+(\yr-2002)*1.05},-0.75) {\yr};
+  }
+  \node[black!70] at (13.95,-0.75) {\dots\,2022--25};
+  % bốn nhánh
+  \foreach \y/\c/\t in {6.0/lgoogle/{Google},4.2/lcore/{Lõi Hadoop},2.4/lstream/{Streaming},0.6/ltool/{Công cụ}}{
+    \draw[\c!55, line width=1.2pt] (2.0,\y) -- (14.5,\y);
+    \node[anchor=east, \c, font=\scriptsize\bfseries] at (1.9,\y) {\t};
+  }
+  % nút
+  \node[key, fill=lgoogle] (gfs) at (3.45,6.0) {};   \node[anchor=south east, align=right, inner sep=1pt] at (3.55,6.12) {\textbf{GFS}\\SOSP 2003};
+  \node[key, fill=lgoogle] (mr)  at (4.5,6.0) {};    \node[anchor=north east, align=right, inner sep=1pt] at (4.6,5.88) {\textbf{MapReduce}\\OSDI 2004};
+  \node[key, fill=lgoogle] (bt)  at (6.5,6.0) {};    \node[anchor=south east, align=right, inner sep=1pt] at (6.6,6.12) {\textbf{Bigtable}\\OSDI 2006};
+  \node[dot, fill=lgoogle] (ch)  at (6.9,6.0) {};    \node[anchor=south west, align=left, inner sep=1pt] at (6.85,6.12) {\textbf{Chubby}\\OSDI 2006};
+  \node[key, fill=lcore] (hd)  at (6.6,4.2) {};      \node[anchor=north east, align=right, inner sep=1pt] at (6.7,4.05) {\textbf{Hadoop}\\1/2006, tách từ Nutch};
+  \node[key, fill=lcore] (yarn) at (12.9,4.2) {};    \node[anchor=south, align=center, inner sep=1pt] at (12.9,4.35) {\textbf{YARN}\\Hadoop 2.0, 2012};
+  \node[key, fill=lstream] (kf) at (11.96,2.4) {};   \node[anchor=south west, align=left, inner sep=1pt] at (12.05,2.52) {\textbf{Kafka}\\LinkedIn, 2011};
+  \node[dot, fill=lstream] (kr) at (14.1,2.4) {};    \node[anchor=north east, align=right, inner sep=1pt] at (14.4,2.25) {\textbf{KRaft}\\4.0 (3/2025): bỏ ZooKeeper};
+  \node[dot, fill=ltool] (zk) at (7.65,0.6) {};      \node[anchor=north east, align=right, inner sep=1pt] at (7.75,0.45) {\textbf{ZooKeeper}\\Yahoo!};
+  \node[key, fill=ltool] (hb) at (8.96,0.6) {};      \node[anchor=north west, align=left, inner sep=1pt] at (8.85,0.45) {\textbf{HBase}\\3/2008, Powerset};
+  \node[dot, fill=ltool] (pig) at (9.5,0.6) {};      \node[anchor=south west, align=left, inner sep=1pt] at (9.45,0.78) {\textbf{Pig}\\9/2008, Yahoo!};
+  \node[key, fill=ltool] (hive) at (11.65,0.6) {};   \node[anchor=south west, align=left, inner sep=1pt] at (11.55,0.78) {\textbf{Hive}\\10/2010, Facebook};
+  \node[dot, fill=ltool] (oz) at (13.2,0.6) {};      \node[anchor=north, align=center, inner sep=1pt] at (13.2,0.45) {\textbf{Oozie}\\Yahoo!};
+  % ảnh hưởng ý tưởng (nét đứt) và phụ thuộc lúc chạy (nét liền)
+  \draw[idea] (gfs) -- (hd); \draw[idea] (mr) -- (hd); \draw[idea] (bt) -- (hb); \draw[idea] (ch) -- (zk);
+  \draw[run, lcore] (hd) -- (yarn); \draw[run, lcore] (hd) -- (hb); \draw[run, lcore] (hd) -- (pig); \draw[run, lcore] (hd) -- (hive); \draw[run, lcore] (hd) -- (oz);
+  \draw[run, lstream] (zk) -- (kf); \draw[run, ltool] (zk) -- (hb);
+  \draw[run, lstream] (kf) -- node[left, text=lstream, font=\scriptsize\bfseries, align=right, pos=0.75]{nạp dữ liệu\\vào HDFS} (11.96,4.0);
+\end{tikzpicture}

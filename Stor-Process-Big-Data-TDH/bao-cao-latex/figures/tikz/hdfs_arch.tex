@@ -1,0 +1,19 @@
+% Kiến trúc HDFS, vẽ lại theo GFS [1], Figure 1 (master -> NameNode, chunkserver -> DataNode).
+\begin{tikzpicture}[>=Stealth, font=\scriptsize,
+  box/.style={draw=hustnavy, fill=blue!4, rounded corners=2pt, align=center, minimum height=0.85cm, inner sep=3pt},
+  dn/.style={draw=hustnavy, fill=white, rounded corners=2pt, align=center, minimum width=3.2cm, minimum height=1.0cm, inner sep=3pt},
+  ctrl/.style={->, thin, black!70}, data/.style={->, ultra thick, hustred}]
+  \node[box, minimum width=2.8cm] (cl) at (0,3.2) {\textbf{HDFS client}\\(ứng dụng)};
+  \node[box, minimum width=5.4cm, minimum height=1.9cm] (nn) at (9.4,3.0) {\textbf{NameNode}\\metadata trong RAM: cây thư mục,\\tệp $\to$ danh sách block, vị trí block};
+  \node[dn] (d1) at (2.4,0) {\textbf{DataNode 1}\\block A, block B};
+  \node[dn] (d2) at (7.4,0) {\textbf{DataNode 2}\\block A, block C};
+  \node[dn] (d3) at (12.2,0) {\textbf{DataNode 3}\\block B, block C};
+  \draw[ctrl] ([yshift=0.3cm]cl.east) -- node[above]{(1) tên tệp, số thứ tự block} ([yshift=0.3cm]nn.west);
+  \draw[ctrl] ([yshift=-0.3cm]nn.west) -- node[below]{(2) tên block, vị trí các DataNode} ([yshift=-0.3cm]cl.east);
+  \draw[data] (d1.north west) -- node[left, text=hustred, align=right]{(3) đọc block\\trực tiếp} (cl.south);
+  \draw[ctrl, <->] ([xshift=-1.6cm]nn.south) -- (d1.north east);
+  \draw[ctrl, <->] ([xshift=-0.3cm]nn.south) -- node[left, pos=0.55, fill=white, inner sep=1pt]{heartbeat, lệnh nhân bản} (d2.north);
+  \draw[ctrl, <->] ([xshift=1.6cm]nn.south) -- (d3.north);
+  \draw[data] (0.0,-1.4) -- (1.0,-1.4); \node[anchor=west] at (1.1,-1.4) {luồng dữ liệu};
+  \draw[ctrl] (4.8,-1.4) -- (5.8,-1.4); \node[anchor=west] at (5.9,-1.4) {luồng điều khiển};
+\end{tikzpicture}

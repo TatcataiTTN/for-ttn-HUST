@@ -1,0 +1,29 @@
+\chapter{Kết luận}
+\label{chuong:ket-luan}
+
+Bảng~\ref{tab:dat-muc-tieu} đối chiếu kết quả của nhóm với ba mục tiêu đặt ở mục~\ref{muc:muc-tieu}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{1.0cm}p{11.0cm}p{2.9cm}@{}}
+\toprule
+\textbf{Mục tiêu} & \textbf{Kết quả đo} & \textbf{Đạt hay không} \\
+\midrule
+M1 & Hai lượt cần 39 đến 1\,317 ô, tức $0{,}4\%$ đến $9{,}6\%$ bộ đếm chính xác (Bảng~\ref{tab:exp-m1}); không đạt ở Covertype điểm cháy ($7{,}5\%$) và Airlines ($9{,}6\%$). Nếu cả 10 lần chạy đều phải mất không quá $1\%$ thì chỉ đạt ở KDD99 và California. & Đạt ở 4 trong 6 luồng \\
+M2 & Vét cạn và bộ đếm chính xác cho cùng ngưỡng, cùng giá trị lỗi ở cả sáu luồng (mục~12.4). & Đạt \\
+M3 & Sai số lớn nhất của Count-Min nằm dưới $W\log_2 N/w$ ở mọi $w$ từ 16 đến 2\,048 trên KDD99 và California (Hình~\ref{fig:e11}). & Đạt \\
+\bottomrule
+\end{tabular}
+\caption{Đánh giá ba mục tiêu M1 đến M3.}
+\label{tab:dat-muc-tieu}
+\end{table}
+
+\paragraph{Điều rút ra.}
+(1) Mọi tầng của Hadoop coi hỏng hóc là bình thường. Với nhân bản $r = 3$, mất một DataNode không làm mất block nào (Bảng~\ref{tab:demo-hdfs}); khi $16\%$ DataNode hỏng cùng lúc vẫn mất $0{,}37\%$ block (Hình~\ref{fig:e17}).
+(2) Trên sáu luồng thật, hai lượt tiết kiệm bộ nhớ nhất (từ 10 đến hơn 250 lần theo trung vị); Count-Min một lượt tốn hơn vì thừa số $\log N$ ẩn trong $\tO$; reservoir mất không quá $0{,}4\%$ lợi ích ở cả sáu luồng.
+
+\paragraph{Lưu ý.} Giáo trình mô tả một số công nghệ theo trạng thái cũ: Sqoop đã vào Apache Attic (6/2021), Oozie ngừng phát triển (2/2025), Kafka 4.0 (3/2025) bỏ ZooKeeper.
+Demo mô phỏng trên một máy; lần chạy Hadoop thật cũng chỉ một node nên không đo mạng của cụm; tham số của thuật toán một lượt do nhóm chọn; liên hệ giữa Count-Min và Combiner, giữa vòng MPC và job MapReduce là suy luận của nhóm.
+
+\paragraph{Hướng phát triển.} (1) Chạy lại với KDD99 bản đầy đủ khoảng 4,9 triệu bản ghi (Bảng~\ref{tab:exp-memory}); (2) thêm cửa sổ trượt cho thuật toán hai lượt để xử lý trôi khái niệm (Hình~\ref{fig:e10}); (3) chạy bước đếm $(n, s, q)$ thành hai job MapReduce thật và đo số byte shuffle; (4) mô phỏng HDFS có xét rack và so với cận lạc quan ở Hình~\ref{fig:e17}; (5) lặp lại thí nghiệm Hadoop thật (Bảng~\ref{tab:hadoop-real}) trên cụm nhiều máy để đo thời gian và băng thông shuffle thật.

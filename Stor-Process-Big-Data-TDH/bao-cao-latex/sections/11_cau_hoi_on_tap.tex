@@ -1,0 +1,39 @@
+\chapter{Câu hỏi ôn tập cuối Chương 2 và lời giải}
+\label{chuong:cau-hoi}
+
+Mười câu hỏi ở cuối Chương 2 giáo trình (tr.37--38). Câu 1 đến 5 bám nội dung tr.23--36; câu 6 đến 10 vận dụng thêm. Dưới đây là lời giải rút gọn; các chương 3 đến 7 đã phân tích chi tiết, chương~\ref{chuong:demo} đã chạy lại Câu 6, 7, 8 và 10.
+
+\paragraph{Câu 1: Kiến trúc tổng thể của Hadoop.}
+Hadoop xây theo hướng scale-out trên máy phổ thông, coi hỏng hóc phần cứng là bình thường, gồm bốn thành phần: HDFS, MapReduce, YARN và Hadoop Common (mục~2.3). Ở Hadoop 1.x MapReduce vừa xử lý vừa quản lý tài nguyên; Hadoop 2.x tách phần quản lý ra YARN (mục~4.4).
+
+\paragraph{Câu 2: HDFS so với hệ tập tin UNIX.}
+UNIX chạy trên một máy, block 4 KB, sửa tại chỗ, tối ưu độ trễ. HDFS chạy trên cụm, block 64 hoặc 128 MB, chỉ nối thêm, tối ưu thông lượng, tách metadata (NameNode) khỏi dữ liệu (DataNode) và chịu lỗi bằng nhân bản 3 lần (Chương~\ref{chuong:hdfs}).
+
+\paragraph{Câu 3: Chia block, nhân bản, NameNode và DataNode.}
+Tệp chia thành block 64 hoặc 128~MB, mỗi block nhân 3 bản trên 3 DataNode khác nhau. Tệp 1~GB, block 128~MB cho 8 block, 24 bản sao, cần khoảng 3~GB (Bảng~\ref{tab:demo-hdfs}).
+NameNode giữ metadata (cấu trúc thư mục, ánh xạ tệp $\to$ block $\to$ vị trí), điều phối truy cập, không lưu dữ liệu; DataNode lưu block và báo tình trạng. Khi đọc, client hỏi NameNode vị trí rồi đọc thẳng từ DataNode.
+DataNode hỏng thì NameNode ra lệnh sao chép lại cho đủ ba bản (Bảng~\ref{tab:demo-hdfs-events}).
+
+\paragraph{Câu 4: Đặc điểm của MapReduce.}
+Người dùng chỉ viết Map và Reduce; framework tự chia việc, đưa tính toán tới dữ liệu (data locality), chạy lại tác vụ lỗi và mở rộng tới hàng nghìn node (mục~4.1 đến 4.3).
+
+\paragraph{Câu 5: Hive, Pig và khi nào chọn Hive.}
+Hive (Facebook) cho viết HiveQL gần SQL, schema-on-read, độ trễ cỡ phút; Pig (Yahoo!) mô tả luồng dữ liệu bằng Pig Latin. Chọn Hive khi người dùng quen SQL và cần báo cáo, phân tích kinh doanh; chọn Pig khi cần nhiều bước biến đổi (Chương~\ref{chuong:hive-pig}).
+
+\paragraph{Câu 6: Quy trình thực thi MapReduce.}
+Input split, Map (ghi đĩa cục bộ, có thể có Combiner), Shuffle theo $\mathrm{hash}(k) \bmod R$, Sort, Reduce rồi ghi HDFS (Hình~\ref{fig:mr-exec}). Ví dụ hai split \texttt{hadoop hdfs hadoop} và \texttt{hdfs yarn hadoop} cho $(\text{hadoop},3), (\text{hdfs},2), (\text{yarn},1)$ (mục~4.2). Trên văn bản 838 từ, Combiner giảm lưu lượng $36{,}8\%$ (Bảng~\ref{tab:demo-combiner}).
+
+\paragraph{Câu 7: Tổng doanh số theo \texttt{customer\_id}.}
+Map xuất $(\text{customer\_id}, \text{amount})$, Reduce cộng; vì phép cộng có tính kết hợp nên dùng chính reducer làm Combiner.
+Chạy trên cụm: \texttt{hadoop jar hadoop-streaming.jar -files ... -mapper sales\_mapper.py -combiner sum\_reducer.py -reducer sum\_reducer.py -input ... -output ...}. Lệnh này chỉ để minh hoạ; nhóm đã chạy một lệnh \texttt{hadoop-streaming} tương tự cho WordCount (mục~12.9), còn kết quả trên 4\,000 giao dịch ở Bảng~\ref{tab:demo-q7} do mô phỏng sinh ra, mã nằm trong \texttt{demo/}.
+
+\paragraph{Câu 8: Dữ liệu lệch.}
+Một khoá chiếm phần lớn bản ghi (khách VIP, giá trị \texttt{null}) dồn cả vào một reducer, reducer đó thành straggler. Cách chữa: Combiner hoặc in-mapper combining khi phép toán kết hợp; \textbf{salting} khoá thành \texttt{key\#k} rồi gộp ở giai đoạn hai; partitioner tuỳ chỉnh; skew join; tăng số reducer (chỉ giúp khi lệch nhẹ). Cùng cơ chế salting chữa hotspot HBase ở Bảng~\ref{tab:demo-hbase}: $[0,0,0,750] \to [191,191,168,200]$.
+
+\paragraph{Câu 9: Pipeline phân tích log truy cập thương mại điện tử.}
+Web server gửi log vào \textbf{Kafka} (topic \texttt{access\_logs}, nhiều partition theo \texttt{user\_id} hoặc \texttt{session\_id}, nhân bản 3, giữ cấu hình được). Consumer (Spark, Flink hoặc Kafka Connect) ghi xuống \textbf{HDFS} dạng Parquet hoặc ORC
+phân vùng \texttt{dt/hour}, và Flink hoặc Spark Streaming tính chỉ số gần thời gian thực. \textbf{Hive} dùng bảng external trên thư mục log cho phân tích batch; \textbf{Oozie} Coordinator chạy mỗi giờ hoặc ngày dưới dạng DAG
+(gộp file nhỏ, thêm phân vùng, chạy HiveQL, xuất qua Sqoop, gửi thông báo). Cần tra cứu theo \texttt{user\_id} độ trễ thấp thì ghi thêm vào \textbf{HBase}.
+
+\paragraph{Câu 10: Số dư cuối của mỗi \texttt{account\_id}.}
+Deposit cộng, withdrawal trừ; phép cộng giao hoán nên không cần cột \texttt{timestamp} và dùng được Combiner (Bảng~\ref{tab:demo-q10}).

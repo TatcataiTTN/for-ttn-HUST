@@ -1,0 +1,61 @@
+\chapter{Hive và Pig: truy vấn và biến đổi dữ liệu}
+\label{chuong:hive-pig}
+
+Viết chương trình MapReduce bằng Java quá chi tiết và khó bảo trì. Hive và Pig ra đời từ cùng nhận định đó ở hai công ty khác nhau, với hai triết lý ngôn ngữ khác nhau.
+Cả hai đều dịch công việc của người dùng thành job chạy trên cụm Hadoop, nên người dùng không cần biết MapReduce đang chạy phía dưới.
+
+\section{Apache Hive}
+
+Hive là hệ thống kho dữ liệu (data warehouse) xây trên Hadoop, cho phép truy vấn dữ liệu lớn bằng \textbf{HiveQL}, ngôn ngữ gần giống SQL với các câu lệnh quen thuộc như
+\texttt{SELECT}, \texttt{JOIN}, \texttt{GROUP BY}. Hive được phát triển tại Facebook để các nhà phân tích quen SQL làm việc được với dữ liệu trên HDFS mà không phải viết MapReduce; Facebook mở mã nguồn tháng 8/2008 và Hive thành dự án Apache cấp cao tháng 10/2010. Bài báo của nhóm Hive [13] cho biết kho dữ liệu Hive tại Facebook lúc đó chứa hơn 700 TB.
+Hive tự động dịch HiveQL thành job MapReduce (hoặc Tez, Spark), thực thi trên cụm, đọc dữ liệu thô trên HDFS và trả kết quả dạng bảng.
+
+Ba đặc trưng chính (giáo trình tr.28):
+\begin{enumerate}
+  \item \textbf{Tối ưu cho phân tích batch} trên tập dữ liệu rất lớn (hàng trăm GB tới TB), thường để tổng hợp số liệu, ví dụ doanh số theo ngày và theo vùng.
+  \item \textbf{Thân thiện với người dùng}: nhà phân tích chỉ cần SQL quen thuộc, không phải học lập trình Java MapReduce.
+  \item \textbf{Schema-on-read}: dữ liệu lưu thô trên HDFS (text, Parquet, ORC), schema chỉ áp dụng khi đọc. Cách này linh hoạt với dữ liệu đa dạng hoặc đổi cấu trúc,
+        khác mô hình schema-on-write của cơ sở dữ liệu quan hệ.
+\end{enumerate}
+Vì chạy trên Hadoop, độ trễ truy vấn thường tính bằng phút (do phải khởi tạo job), nên Hive phù hợp batch hơn truy vấn tương tác tức thì. Metadata (tên bảng, cột, kiểu, vị trí tệp)
+nằm trong Hive Metastore, thành phần về sau được nhiều công cụ SQL khác dùng chung.
+
+\section{Apache Pig}
+
+Pig là nền tảng xử lý dữ liệu mức cao do Yahoo! phát triển để đơn giản hoá các tác vụ ETL (Extract-Transform-Load). Thay vì SQL, Pig dùng ngôn ngữ kịch bản \textbf{Pig Latin} mô tả
+\emph{luồng dữ liệu} (data flow): đọc, lọc, biến đổi, gộp nhóm, join, sắp xếp. Ba đặc điểm nổi bật (tr.29):
+\begin{itemize}
+  \item \textbf{Dễ lập trình}: người dùng viết các câu lệnh tuần tự, việc song song hoá và tối ưu thực thi do Pig đảm nhận.
+  \item \textbf{Tối ưu hoá}: biết trước toàn bộ luồng xử lý, Pig kết hợp các bước và đẩy bộ lọc lên sớm trước khi sinh các tác vụ MapReduce.
+  \item \textbf{Mở rộng}: người dùng tự định nghĩa hàm (UDF) bằng Java hoặc Python rồi chèn vào kịch bản.
+\end{itemize}
+Pig Engine biên dịch kịch bản thành một chuỗi job MapReduce; mỗi câu lệnh thường thành một hoặc vài tác vụ. Pig hợp với chuỗi biến đổi nhiều bước; với multi-query, nhiều lệnh \texttt{STORE} dùng chung một lần đọc dữ liệu. Tại Yahoo!, Pig được dùng cho các job ETL chạy trên Hadoop [21].
+
+\section{So sánh và cách chọn}
+
+
+Chọn Hive khi người dùng quen SQL và cần báo cáo, phân tích kinh doanh hoặc tích hợp công cụ BI; chọn Pig khi cần nhiều bước biến đổi, join phức tạp viết thành một kịch bản tuần tự, hoặc chèn logic riêng bằng UDF.
+
+\section{Cùng một bài toán, hai ngôn ngữ, một kết quả}
+
+Bài toán: tính tổng doanh số theo khách hàng trên bảng giao dịch \texttt{orders(order\_id, customer\_id, product, category, amount)} (câu hỏi ôn tập 7).
+
+\begin{minted}{sql}
+-- HiveQL
+SELECT customer_id, SUM(amount) AS total
+FROM orders
+GROUP BY customer_id;
+\end{minted}
+
+\begin{minted}{text}
+-- Pig Latin
+orders  = LOAD '/data/orders.csv' USING PigStorage(',')
+          AS (order_id:chararray, customer_id:chararray, product:chararray,
+              category:chararray, amount:double);
+grp     = GROUP orders BY customer_id;
+total   = FOREACH grp GENERATE group AS customer_id, SUM(orders.amount) AS total;
+STORE total INTO '/out/sales_by_customer';
+\end{minted}
+
+Dù ngôn ngữ khác nhau, cả hai cùng quy về một job MapReduce: map xuất $(\text{customer\_id}, \text{amount})$, shuffle gom theo khoá, reduce cộng.
+Chương~\ref{chuong:demo} chạy đúng phép tính này (hàm \texttt{mapreduce\_groupby\_sum}) trên 4\,000 giao dịch và đối chiếu với kết quả của \texttt{pandas.groupby}.

@@ -1,0 +1,62 @@
+\chapter{Giới thiệu và phạm vi báo cáo}
+\label{chuong:gioi-thieu}
+
+Báo cáo gồm hai phần. \textbf{Phần I} (Chương~\ref{chuong:tong-quan} đến~\ref{chuong:cau-hoi}) trình bày phần Chương 2 của giáo trình \textit{Lưu trữ và Xử lý Dữ liệu Lớn} [9] (tr.23--38) mà nhóm được giao: Hadoop, HDFS, MapReduce, YARN, Hive, Pig, HBase, Sqoop, Kafka, Oozie, ZooKeeper, lộ trình công nghệ, ứng dụng thực tế và lời giải mười câu ôn tập. Năm bài báo nền tảng ([1]--[5]) chỉ dùng để chỉ ra nguồn gốc và quy mô sử dụng của từng công nghệ.
+\textbf{Phần II} (Chương~\ref{chuong:chon-nguong} đến~\ref{chuong:thi-nghiem}) giải thích ba bài báo của giảng viên Tạ Duy Hoàng về chọn ngưỡng chia cây quyết định trên luồng dữ liệu và trên cụm song song (mã [6]--[8]), kèm mã Python và kết quả trên sáu luồng dữ liệu thật (Bảng~\ref{tab:tam-bai-bao} liệt kê tám bài báo đã đọc). Hình ``Nguồn: …'' cắt nguyên trạng từ bài báo gốc; ví dụ số và phần giải thích là của nhóm.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}cp{5.8cm}p{4.0cm}p{2.3cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Bài báo} & \textbf{Dùng cho} & \textbf{Nơi công bố} \\
+\midrule
+{[1]} & Ghemawat, Gobioff, Leung. \textit{The Google File System} & HDFS (Chương~\ref{chuong:hdfs}) & SOSP 2003 \\
+{[2]} & Dean, Ghemawat. \textit{MapReduce: Simplified Data Processing on Large Clusters} & MapReduce (Chương~\ref{chuong:mr-yarn}) & OSDI 2004 \\
+{[3]} & Chang và cộng sự. \textit{Bigtable} & HBase (Chương~\ref{chuong:hbase-sqoop}) & OSDI 2006 \\
+{[4]} & Burrows. \textit{The Chubby lock service} & ZooKeeper (Chương~\ref{chuong:kafka-oozie-zk}) & OSDI 2006 \\
+{[5]} & Kreps, Narkhede, Rao. \textit{Kafka: a Distributed Messaging System for Log Processing} & Kafka (Chương~\ref{chuong:kafka-oozie-zk}) & NetDB 2011 \\
+{[6]} & Phạm, Tạ, Vu. \textit{Finding Decision Tree Splits in Streaming and Massively Parallel Models} & Phần II & arXiv:2403.19867v1 \\
+{[7]} & Phạm, Tạ, Vu. \textit{Constructing Decision Trees from Data Streams} & Phần II & ISIT 2025 (arXiv:2403.19867v4) \\
+{[8]} & Tạ, Vu. \textit{Nearly Optimal Bounds for Computing Decision Tree Splits in Data Streams} & Phần II & ESA 2026 (arXiv:2604.20394v2) \\
+\bottomrule
+\end{tabular}
+\caption[Các bài báo nhóm đã đọc trực tiếp]{Các bài báo nhóm đã đọc. [6] và [7] cùng arXiv 2403.19867 (bản v1 và v4).}
+\label{tab:tam-bai-bao}
+\end{table}
+
+\section{Mục tiêu đo được của phần thí nghiệm}
+\label{muc:muc-tieu}
+
+Chương~\ref{chuong:thi-nghiem} kiểm ba mục tiêu trên sáu luồng ở Bảng~\ref{tab:exp-streams} (20\,640 đến 581\,012 bản ghi). \emph{Lợi ích của phép chia} là phần hàm lỗi giảm được so với không chia; ``mất $1\%$ lợi ích'' nghĩa là ngưỡng tìm được kém ngưỡng tối ưu $1\%$ của phần giảm đó.
+\begin{description}[leftmargin=1.2cm,labelwidth=1cm,font=\bfseries]
+  \item[M1] Thuật toán hai lượt chọn được ngưỡng mất không quá $1\%$ lợi ích (trung vị của 10 lần chạy), với bộ nhớ không quá $5\%$ bộ nhớ của bộ đếm chính xác, trên cả sáu luồng.
+  \item[M2] Bộ đếm chính xác cho cùng ngưỡng với vét cạn trên mọi luồng.
+  \item[M3] Sai số truy vấn khoảng của Count-Min nằm dưới $W\log_2 N/w$ ở mọi chiều rộng sketch đã thử.
+\end{description}
+Cả ba mục tiêu, kể cả ngưỡng $1\%$ và $5\%$, được nhóm đặt sau lần chạy thử đầu tiên, khi đã biết cỡ các con số. Nhóm ghi rõ điều này để người đọc không hiểu đó là kết quả kiểm theo mục tiêu đặt trước. Bảng~\ref{tab:dat-muc-tieu} ở Chương~\ref{chuong:ket-luan} ghi đạt hoặc không đạt từng mục tiêu.
+
+\section{Phân công}
+
+Hai bạn Nguyễn Vũ Việt Hoàng và Nguyễn Thế Hoàng rà soát nội dung và chuẩn bị phần mình thuyết trình; Trương Tuấn Nghĩa làm phần kỹ thuật (mã, thí nghiệm, hình, báo cáo, slide). Bảng~\ref{tab:phan-cong} liệt kê việc, người làm và sản phẩm. Ban đầu WordCount chạy trên đoạn văn 838 từ; vì Combiner trên dữ liệu nhỏ cho số không đại diện (giảm $36{,}8\%$), nhóm thêm bộ 20 Newsgroups (2,3 triệu từ) ở Chương~\ref{chuong:thi-nghiem}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{5.3cm}p{3.3cm}p{6.1cm}@{}}
+\toprule
+\textbf{Việc} & \textbf{Người làm} & \textbf{Sản phẩm} \\
+\midrule
+Mã mô phỏng Hadoop và thuật toán chọn ngưỡng & Trương Tuấn Nghĩa & \texttt{demo/hadoop\_sim.py}, \texttt{split\_algos.py}, \texttt{fast\_algos.py}; Chương~\ref{chuong:demo} \\
+Thí nghiệm trên sáu luồng và 20 Newsgroups & Trương Tuấn Nghĩa & \texttt{demo/experiments.py}; Chương~\ref{chuong:thi-nghiem}, Hình~\ref{fig:e02} đến~\ref{fig:e17} \\
+Hình, bảng, báo cáo LaTeX, sổ tay Jupyter & Trương Tuấn Nghĩa & \texttt{main.tex}, \texttt{sections/}, \texttt{notebooks/} \\
+Chạy WordCount thật trên Hadoop (Docker) & Trương Tuấn Nghĩa & \texttt{hadoop\_real/}; Bảng~\ref{tab:hadoop-real} \\
+Slide thuyết trình & Trương Tuấn Nghĩa & bộ slide PDF 51 trang, 45 phút \\
+Rà soát Hive, Pig, HBase, Sqoop; thuyết trình phần này & Nguyễn Vũ Việt Hoàng & Chương~\ref{chuong:hive-pig} và~\ref{chuong:hbase-sqoop} \\
+Rà soát Kafka, Oozie, ZooKeeper, tổng kết; thuyết trình phần này & Nguyễn Thế Hoàng & Chương~\ref{chuong:kafka-oozie-zk} và~\ref{chuong:lo-trinh} \\
+Thuyết trình mở đầu, HDFS, MapReduce, YARN, ba bài báo, kết luận & Trương Tuấn Nghĩa & Chương~\ref{chuong:tong-quan} đến~\ref{chuong:mr-yarn}, Phần II \\
+\bottomrule
+\end{tabular}
+\caption{Phân công theo việc, người làm và sản phẩm (mã sinh viên: Nghĩa 20251196M, Việt Hoàng 20252091M, Thế Hoàng 20251228M).}
+\label{tab:phan-cong}
+\end{table}

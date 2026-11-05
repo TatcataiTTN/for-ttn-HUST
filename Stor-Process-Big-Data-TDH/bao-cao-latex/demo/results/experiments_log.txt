@@ -1,0 +1,52 @@
+[luồng] kdd: m=494021 D=3300 N=2^30 OPT=0.12237 không chia=0.15814 giảm 22.6% j*=519
+[luồng] cov_elev: m=581012 D=1978 N=2^12 OPT=0.21863 không chia=0.24985 giảm 12.5% j*=3083
+[luồng] cov_fire: m=581012 D=5827 N=2^13 OPT=0.24552 không chia=0.24985 giảm 1.7% j*=4217
+[luồng] elec: m=45312 D=5266 N=2^14 OPT=0.22279 không chia=0.24431 giảm 8.8% j*=2821
+[luồng] air: m=539383 D=1131 N=2^11 OPT=0.24093 không chia=0.24702 giảm 2.5% j*=551
+[luồng] cal: m=20640 D=12928 N=2^18 OPT=0.03906 không chia=0.05661 giảm 31.0% j*=50350
+[3 hàm lỗi] kdd: argmin phân loại sai=1032, Gini=519, MSE=519; max|Gini-2MSE|=1.67e-16
+[3 hàm lỗi] cov_elev: argmin phân loại sai=3051, Gini=3083, MSE=3083; max|Gini-2MSE|=1.11e-16
+[3 hàm lỗi] elec: argmin phân loại sai=4868, Gini=2821, MSE=2821; max|Gini-2MSE|=1.67e-16
+[so sánh] kdd: xong (59s)
+[so sánh] cov_elev: xong (87s)
+[so sánh] cov_fire: xong (115s)
+[so sánh] elec: xong (117s)
+[so sánh] air: xong (144s)
+[so sánh] cal: xong (145s)
+[bộ nhớ để mất <= 1%] {"kdd": {"two_pass": 38.8, "sample_only": 2000.0, "hist_ew": null, "hist_q": 10522.9, "cm": 5968.0}, "cov_elev": {"two_pass": 143.0, "sample_only": null, "hist_ew": 27.0, "hist_q": 371.0, "cm": 20096.0}, "cov_fire": {"two_pass": 1316.9, "sample_only": null, "hist_ew": 195.0, "hist_q": 1475.0, "cm": null}, "elec": {"two_pass": 354.2, "sample_only": 1000.0, "hist_ew": 195.0, "hist_q": 739.0, "cm": 92672.0}, "air": {"two_pass": 325.4, "sample_only": null, "hist_ew": 195.0, "hist_q": 739.0, "cm": 148480.0}, "cal": {"two_pass": 354.2, "sample_only": 2000.0, "hist_ew": 387.0, "hist_q": 739.0, "cm": 117248.0}}
+[thời gian giây] {"kdd": {"exact": 0.012, "two_pass": 0.014, "sample_only": 0.0, "hist_ew": 0.011, "hist_q": 0.015, "cm": 1.405}, "cov_elev": {"exact": 0.02, "two_pass": 0.018, "sample_only": 0.0, "hist_ew": 0.019, "hist_q": 0.018, "cm": 0.764}, "cov_fire": {"exact": 0.022, "two_pass": 0.019, "sample_only": 0.0, "hist_ew": 0.017, "hist_q": 0.018, "cm": 0.676}, "elec": {"exact": 0.002, "two_pass": 0.002, "sample_only": 0.0, "hist_ew": 0.001, "hist_q": 0.001, "cm": 0.045}, "air": {"exact": 0.012, "two_pass": 0.019, "sample_only": 0.0, "hist_ew": 0.019, "hist_q": 0.02, "cm": 0.582}, "cal": {"exact": 0.001, "two_pass": 0.001, "sample_only": 0.0, "hist_ew": 0.001, "hist_q": 0.001, "cm": 0.025}}
+[reservoir] max|tần suất - k/n| = 0.0054 (kỳ vọng nhiễu ~ 0.0021)
+[thứ tự] mất lợi ích khi lấy 200 bản ghi đầu: {'kdd': 0.039, 'cov_elev': 0.0, 'cov_fire': 0.0, 'elec': 0.007, 'air': 0.807, 'cal': 0.003} | reservoir: {'kdd': np.float64(0.0), 'cov_elev': np.float64(0.0008), 'cov_fire': np.float64(0.0023), 'elec': np.float64(0.0035), 'air': np.float64(0.0011), 'cal': np.float64(0.001)}
+[trôi khái niệm] lợi ích bị mất trung bình khi dùng ngưỡng toàn luồng trong từng cửa sổ: {'elec': 0.265, 'cov_elev': 0.404, 'air': 0.032}
+[Count-Min] kdd: w=128 sai số tb=0.0014, p99=0.0040, max=0.0069 (W/w=0.0078, W log N/w=0.2344); không có ước lượng thấp
+[Count-Min] cal: w=128 sai số tb=0.0556, p99=0.0894, max=0.1012 (W/w=0.0078, W log N/w=0.1406); không có ước lượng thấp
+[MPC] số máy -> (lợi ích bị mất): {'KDD9910': '0.0000', 'KDD9930': '0.0000', 'KDD99100': '0.0000', 'KDD99300': '0.0000', 'KDD991000': '0.0000', 'KDD993000': '0.0000'}
+[Gini = 2 MSE] sai lệch lớn nhất trên mọi ngưỡng của 5 luồng thật = 2.22e-16
+[Index] n -> chênh lỗi: {2: '2.48e-03', 4: '1.23e-03', 8: '6.16e-04', 16: '3.08e-04', 32: '1.54e-04', 64: '7.70e-05'}
+[20news] 2,309,816 từ, 72,942 từ phân biệt, từ nhiều nhất 'the' (106,479 lần = 4.6%), hệ số Zipf ~ 1.01
+[WordCount 20news] % cặp qua mạng có Combiner theo số mapper: {4: '5.9', 8: '8.0', 16: '10.5', 32: '13.6', 64: '17.3', 128: '21.4', 256: '25.8'}
+[lệch tải reducer] không Combiner: {4: np.float64(1.09), 8: np.float64(1.37), 16: np.float64(1.98), 32: np.float64(3.42), 64: np.float64(5.56), 128: np.float64(6.43), 256: np.float64(12.24)} | có Combiner: {4: np.float64(1.03), 8: np.float64(1.04), 16: np.float64(1.05), 32: np.float64(1.08), 64: np.float64(1.1), 128: np.float64(1.15), 256: np.float64(1.22)}
+[skew Zipf] s -> {0.5: (np.float64(1.06), np.float64(1.01), np.float64(1.01)), 0.75: (np.float64(1.49), np.float64(1.01), np.float64(1.05)), 1.0: (np.float64(3.48), np.float64(1.02), np.float64(1.22)), 1.25: (np.float64(7.77), np.float64(1.03), np.float64(1.57)), 1.5: (np.float64(12.47), np.float64(1.06), np.float64(1.97)), 2.0: (np.float64(19.48), np.float64(1.08), np.float64(2.63))} (không xử lý, Combiner, salting)
+[HDFS mất block] r=1: f=32/200 hỏng -> mô phỏng 1.59e-01, công thức 1.60e-01
+[HDFS mất block] r=2: f=32/200 hỏng -> mô phỏng 2.45e-02, công thức 2.49e-02
+[HDFS mất block] r=3: f=32/200 hỏng -> mô phỏng 3.69e-03, công thức 3.78e-03
+[M1] kdd: chính xác 9900 ô, hai lượt 39 ô = 0.4% (255.2 lần nhỏ hơn); lợi ích mất trung vị 0.00%, lớn nhất 30.56% -> đạt; nếu cả 10 lần chạy đều phải mất <= 1%: 126 ô = 1.3%
+[M1] cov_elev: chính xác 5934 ô, hai lượt 143 ô = 2.4% (41.5 lần nhỏ hơn); lợi ích mất trung vị 0.12%, lớn nhất 1.85% -> đạt; nếu cả 10 lần chạy đều phải mất <= 1%: 338 ô = 5.7%
+[M1] cov_fire: chính xác 17481 ô, hai lượt 1317 ô = 7.5% (13.3 lần nhỏ hơn); lợi ích mất trung vị 0.29%, lớn nhất 2.45% -> không đạt; nếu cả 10 lần chạy đều phải mất <= 1%: 3033 ô = 17.4%
+[M1] elec: chính xác 15798 ô, hai lượt 354 ô = 2.2% (44.6 lần nhỏ hơn); lợi ích mất trung vị 0.82%, lớn nhất 3.10% -> đạt; nếu cả 10 lần chạy đều phải mất <= 1%: 1359 ô = 8.6%
+[M1] air: chính xác 3393 ô, hai lượt 325 ô = 9.6% (10.4 lần nhỏ hơn); lợi ích mất trung vị 0.16%, lớn nhất 1.44% -> không đạt; nếu cả 10 lần chạy đều phải mất <= 1%: 612 ô = 18.0%
+[M1] cal: chính xác 38784 ô, hai lượt 354 ô = 0.9% (109.5 lần nhỏ hơn); lợi ích mất trung vị 0.31%, lớn nhất 1.97% -> đạt; nếu cả 10 lần chạy đều phải mất <= 1%: 699 ô = 1.8%
+[M2] kdd: vét cạn j=519, bộ đếm chính xác j=519, cùng ngưỡng=True, cùng giá trị lỗi=True
+[M2] cov_elev: vét cạn j=3083, bộ đếm chính xác j=3083, cùng ngưỡng=True, cùng giá trị lỗi=True
+[M2] cov_fire: vét cạn j=4217, bộ đếm chính xác j=4217, cùng ngưỡng=True, cùng giá trị lỗi=True
+[M2] elec: vét cạn j=2821, bộ đếm chính xác j=2821, cùng ngưỡng=True, cùng giá trị lỗi=True
+[M2] air: vét cạn j=551, bộ đếm chính xác j=551, cùng ngưỡng=True, cùng giá trị lỗi=True
+[M2] cal: vét cạn j=50350, bộ đếm chính xác j=50350, cùng ngưỡng=True, cùng giá trị lỗi=True
+[M3] kdd: sai số lớn nhất so với cận W log N / w: [(16, 0.5133, 1.875), (32, 0.1275, 0.9375), (64, 0.1139, 0.4688), (128, 0.0069, 0.2344), (256, 0.0034, 0.1172), (512, 0.0015, 0.0586), (1024, 0.0008, 0.0293), (2048, 0.0001, 0.0146)] -> đạt ở mọi w
+[M3] cal: sai số lớn nhất so với cận W log N / w: [(16, 1.0893, 1.125), (32, 0.4811, 0.5625), (64, 0.2338, 0.2812), (128, 0.1012, 0.1406), (256, 0.0463, 0.0703), (512, 0.0181, 0.0352), (1024, 0.0103, 0.0176), (2048, 0.003, 0.0088)] -> đạt ở mọi w
+[KDD99 giá trị phổ biến nhất] [(1032, np.float64(46.2)), (0, np.float64(23.3)), (520, np.float64(10.7))] tổng % 80.2
+[hist phân vị KDD99] B=64: biên khác nhau (trung vị) 16, lợi ích mất trung vị 13.23%, bộ nhớ ~1328
+[hist phân vị KDD99] B=128: biên khác nhau (trung vị) 26, lợi ích mất trung vị 4.99%, bộ nhớ ~2638
+[hist phân vị KDD99] B=256: biên khác nhau (trung vị) 50, lợi ích mất trung vị 1.91%, bộ nhớ ~5270
+[hist phân vị KDD99] B=512: biên khác nhau (trung vị) 92, lợi ích mất trung vị 0.93%, bộ nhớ ~10516
+[hist phân vị KDD99] B=1024: biên khác nhau (trung vị) 166, lợi ích mất trung vị 0.71%, bộ nhớ ~20978

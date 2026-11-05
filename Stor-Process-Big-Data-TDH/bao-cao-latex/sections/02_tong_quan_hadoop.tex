@@ -1,0 +1,21 @@
+\chapter{Tổng quan Apache Hadoop}
+\label{chuong:tong-quan}
+
+\section{Bài toán: dữ liệu vượt quá khả năng của một máy}
+
+Apache Hadoop là phần mềm mã nguồn mở để lưu và xử lý dữ liệu trên một cụm máy thường. Muốn chứa nhiều hơn hay chạy nhanh hơn, người ta thêm máy vào cụm (\textbf{scale-out}) thay vì nâng cấp một máy duy nhất (scale-up).
+Cái giá là phần mềm phức tạp hơn nhiều: phải chia dữ liệu, sao chép, theo dõi máy nào còn sống và gom kết quả.
+Theo bài báo về HDFS [12], các cụm Hadoop của Yahoo! năm 2010 gồm khoảng 25\,000 máy chủ và lưu 25 PB dữ liệu, cụm lớn nhất 3\,500 máy.
+
+\section{Nguồn gốc}
+
+Doug Cutting và Mike Cafarella xây công cụ tìm kiếm web mã nguồn mở Apache Nutch từ năm 2002.
+Để đánh chỉ mục cả web, Nutch cần lưu trữ và xử lý dữ liệu vượt xa một máy chủ. Lời giải đến từ hai bài báo của Google:
+\textit{The Google File System} [1] (SOSP 2003) mô tả cách lưu tệp khổng lồ trên hàng nghìn máy rẻ tiền, và
+\textit{MapReduce} [2] (OSDI 2004) mô tả mô hình lập trình xử lý song song mà người viết chương trình không phải tự lo chuyện máy chết.
+Google công bố ý tưởng nhưng không công bố mã nguồn; Cutting và Cafarella viết lại, phần lưu trữ thành HDFS, phần xử lý thành Hadoop MapReduce.
+Tháng 1 năm 2006, phần này tách khỏi Nutch thành dự án con Hadoop khi Cutting gia nhập Yahoo!.
+
+\section{Bốn thành phần cốt lõi và hệ sinh thái}
+
+Có thể hình dung như một nhà kho: HDFS là các kệ hàng, MapReduce là quy trình làm việc của công nhân, YARN là người quản lý kho quyết định ai được dùng bao nhiêu chỗ, Common là bộ dụng cụ dùng chung. Giáo trình (tr.36) chia các dự án quanh lõi theo tầng: thu thập (Kafka), lưu trữ (HDFS, HBase), tính toán (MapReduce), phân tích (Hive, Pig), điều phối luồng (Oozie), vận hành (ZooKeeper), tài nguyên (YARN), tích hợp RDBMS (Sqoop). Bảng~\ref{tab:ung-dung} (Chương~\ref{chuong:lo-trinh}) ghi ứng dụng thực tế của từng công nghệ.

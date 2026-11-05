@@ -1,0 +1,33 @@
+\FloatBarrier
+\vspace{1.2em}
+\noindent{\large\bfseries Phụ lục A. Tái lập kết quả}\addcontentsline{toc}{chapter}{Phụ lục A. Tái lập kết quả}
+\medskip
+\setcounter{table}{0}\renewcommand{\thetable}{A.\arabic{table}}
+
+
+\paragraph{Kho mã.} \repourl\ (thư mục \texttt{demo/} chứa mã, \texttt{notebooks/hadoop\_demo.ipynb} là sổ tay, \texttt{README.md} mô tả bố cục).
+
+\paragraph{Môi trường.} Python 3.12.9, NumPy 2.2.6, SciPy 1.13.1, pandas 2.3.3, scikit-learn 1.9.0, Matplotlib 3.10.9; XeLaTeX (TeX Live 2025). Máy: Apple M4 Max, 14 nhân, RAM 36 GB, macOS 15.7. Hạt giống cố định trong mã, nên chạy lại cho cùng số.
+
+\paragraph{Hadoop thật.} Ảnh \texttt{apache/hadoop:3.3.6} (linux/amd64, chạy giả lập trên Apple M4 Max), một node HDFS và YARN trong một container, 14 nhân và 24 GB RAM cấp cho Docker. Chạy: \texttt{python hadoop\_real/export\_input.py}, rồi \texttt{docker run --platform linux/amd64 --entrypoint bash ... apache/hadoop:3.3.6 -c 'bash /work/run\_wc.sh'}, rồi \texttt{python hadoop\_real/parse\_logs.py} (log gốc từng lần chạy ở \texttt{hadoop\_real/logs/}).
+
+\paragraph{Lệnh chạy.} \texttt{bash build.sh} chạy \texttt{run\_all.py} (Chương~\ref{chuong:demo}) và \texttt{experiments.py} (Chương~\ref{chuong:thi-nghiem}, khoảng 3 phút) rồi biên dịch báo cáo; lần đầu cần mạng để tải dữ liệu.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.8cm}p{5.4cm}p{1.8cm}p{5.3cm}@{}}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Hàm tải} & \textbf{Dung lượng} & \textbf{Giấy phép tra được} \\
+\midrule
+KDD Cup 99 (10\%) & \texttt{fetch\_kddcup99(percent10=True)} & 17,9 MB & CC BY 4.0 (trang UCI) \\
+Covertype & \texttt{fetch\_covtype} & 14,3 MB & UCI: dùng tự do, giữ ghi công Blackard và Đại học Colorado State \\
+Electricity & \texttt{fetch\_openml(data\_id=151)} & 0,7 MB & OpenML ghi giấy phép ``Public'' \\
+Airlines & \texttt{fetch\_openml(data\_id=1169)} & 5,4 MB & OpenML ghi giấy phép ``Public'' \\
+California Housing & \texttt{fetch\_california\_housing} (StatLib) & 0,4 MB & không có giấy phép riêng \\
+20 Newsgroups & \texttt{fetch\_20newsgroups(remove=(headers, footers, quotes))} & 15,3 MB & trang gốc của bộ dữ liệu không nêu giấy phép \\
+\bottomrule
+\end{tabular}
+\caption{Nguồn tải, dung lượng tệp tải về (đã nén, trong bộ nhớ đệm của scikit-learn) và giấy phép của sáu bộ dữ liệu; nhóm chỉ dùng cho học tập và không phân phối lại dữ liệu.}
+\label{tab:du-lieu}
+\end{table}

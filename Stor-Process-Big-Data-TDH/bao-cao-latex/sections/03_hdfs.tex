@@ -1,0 +1,83 @@
+\chapter{HDFS: hệ thống tập tin phân tán}
+\label{chuong:hdfs}
+
+\section{Mục tiêu thiết kế}
+
+HDFS (Hadoop Distributed File System) được thiết kế cho ba điều kiện (giáo trình [9], tr.24):
+\begin{enumerate}
+  \item Tệp rất lớn, từ hàng trăm MB tới TB, truy cập theo mô hình \textbf{ghi một lần, đọc nhiều lần} (write-once, read-many).
+  \item \textbf{Thông lượng cao} hơn độ trễ thấp, nên phù hợp xử lý batch hơn truy vấn tương tác cần phản hồi tức thì.
+  \item Chạy trên \textbf{phần cứng thông dụng}, chấp nhận lỗi phần cứng xảy ra thường xuyên và bù lại bằng cơ chế chịu lỗi ở tầng phần mềm.
+\end{enumerate}
+
+\section{Kiến trúc master/slave}
+
+Một cụm HDFS gồm một \textbf{NameNode} và nhiều \textbf{DataNode} (Hình~\ref{fig:gfs-arch}). NameNode giữ metadata: cấu trúc thư mục, tên tệp, ánh xạ từ tệp tới các block và vị trí các block;
+nó không lưu dữ liệu thật. DataNode lưu các block và xử lý trực tiếp yêu cầu đọc, ghi của client. Khi đọc, client hỏi NameNode block nằm ở DataNode nào rồi nối thẳng
+tới DataNode đó; NameNode chỉ là nơi tra cứu, không trung chuyển dữ liệu. Master của GFS [1] tương ứng NameNode, chunkserver tương ứng DataNode.
+
+\begin{figure}[!htbp]
+\centering
+\adjustbox{max width=\linewidth}{\input{figures/tikz/hdfs_arch}}
+\caption[Kiến trúc HDFS: client hỏi NameNode vị trí block rồi đọc thẳng từ DataNode]{Kiến trúc HDFS, vẽ lại theo Ghemawat, Gobioff, Leung [1], Figure 1 (GFS). Nét đỏ dày là luồng dữ liệu, nét mảnh là luồng điều khiển.}
+\label{fig:gfs-arch}
+\end{figure}
+
+\section{Block và nhân bản}
+
+Mỗi tệp được chia thành các block, mặc định 64 MB hoặc 128 MB (so với 4 KB của hệ tập tin truyền thống). Block lớn làm giảm số mục metadata NameNode phải giữ và phù hợp
+mô hình đọc ghi tuần tự lượng lớn. Mỗi block được nhân bản, mặc định thành 3 bản trên 3 DataNode khác nhau.
+
+\paragraph{Công thức.} Với tệp kích thước $S$, block $B$ và hệ số nhân bản $r$:
+\begin{equation}
+  n_{\text{block}} = \left\lceil \frac{S}{B} \right\rceil, \qquad
+  \text{dung lượng vật lý} \approx r \cdot S, \qquad
+  \text{số bản sao} = r \cdot n_{\text{block}}.
+\end{equation}
+
+\paragraph{Ví dụ 1.} Tệp 1 TB $= 1\,048\,576$ MB, $B = 128$ MB, $r = 3$:
+\[
+n_{\text{block}} = \frac{1\,048\,576}{128} = 8\,192, \qquad \text{dung lượng vật lý} = 3 \times 1\ \text{TB} = 3\ \text{TB}.
+\]
+Cái giá của độ tin cậy là gấp ba lần dung lượng. Tệp 300 MB với $B = 128$ MB cho $\lceil 300/128 \rceil = 3$ block có kích thước $128 + 128 + 44$ MB và $3 \times 3 = 9$ lượt ghi vật lý.
+
+\section{Chịu lỗi}
+
+\paragraph{Heartbeat và tái nhân bản.} DataNode gửi heartbeat về NameNode (mặc định 3 giây một lần). Mất heartbeat khoảng 10,5 phút theo cấu hình mặc định, NameNode coi node đã hỏng, tìm các block thiếu bản sao và ra lệnh sao chép sang node còn sống
+(ưu tiên node ít tải và chưa giữ bản của block đó) để luôn đủ 3 bản. Quản trị viên không phải làm gì.
+
+\section{NameNode: điểm lỗi duy nhất và hạn chế của HDFS}
+
+NameNode là thành phần trung tâm duy nhất giữ metadata: nếu hỏng mà không có dự phòng, cả hệ thống mất khả năng xác định dữ liệu nằm ở đâu, dù dữ liệu thật vẫn còn trên DataNode.
+Giáo trình nêu Secondary NameNode, định kỳ sao lưu và hợp nhất nhật ký \texttt{edit log} vào \texttt{fsimage}, giúp phục hồi nhanh metadata. Cần phân biệt: đây là
+\textbf{điểm khôi phục (checkpoint)}, không phải bản sao chạy song song thay thế ngay. Thay thế ngay là vai trò của Standby NameNode trong cơ chế High Availability,
+trong đó ZooKeeper giám sát NameNode và kích hoạt chuyển đổi dự phòng (xem mục~\ref{muc:zk-hadoop}).
+
+Ba hạn chế của HDFS do chủ ý thiết kế:
+\begin{itemize}
+  \item Không phù hợp ứng dụng cần độ trễ truy xuất rất thấp (truy vấn tương tác thời gian thực).
+  \item Không hợp với số lượng lớn tệp nhỏ, vì metadata của mọi tệp nằm trong bộ nhớ NameNode.
+  \item Chỉ cho phép ghi nối thêm ở cuối tệp, không sửa nội dung tuỳ ý ở giữa.
+\end{itemize}
+
+\section{So sánh HDFS với object storage}
+
+Nhiều hệ thống hiện nay thay HDFS bằng object storage như Amazon S3 hoặc MinIO. Bảng~\ref{tab:hdfs-s3} nêu năm điểm khác nhau nhóm thấy rõ nhất; đây là so sánh của nhóm từ mô tả hai loại hệ thống, không phải kết quả đo.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.7cm}p{6.3cm}p{6.3cm}@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{HDFS} & \textbf{Object storage (S3, MinIO)} \\
+\midrule
+Mô hình ghi & Ghi một lần, chỉ nối thêm; đổi tên tệp chỉ sửa metadata nên nhanh & Ghi cả đối tượng một lần; trên S3 đổi tên là chép rồi xoá \\
+Liệt kê tệp & NameNode giữ metadata trong RAM nên liệt kê nhanh, nhưng quá nhiều tệp nhỏ làm đầy RAM (mục~3.5) & Liệt kê theo tiền tố, mỗi lần trả một trang (S3: tối đa 1\,000 khoá) \\
+Data locality & Có: tác vụ chạy ở node đang giữ block & Không: dữ liệu ở dịch vụ riêng, mọi lần đọc đi qua mạng \\
+Chi phí độ bền & Nhân bản 3 lần nên 1 TB chiếm 3 TB đĩa (mục~3.3) & Nhà cung cấp lo độ bền; MinIO dùng erasure coding thay vì chép ba bản \\
+Khi nào chọn & Cụm tự quản, tải batch lớn, tính toán đặt cạnh dữ liệu & Tính toán tách khỏi lưu trữ, co giãn riêng, nhiều hệ thống dùng chung dữ liệu \\
+\bottomrule
+\end{tabular}
+\caption{So sánh HDFS với object storage theo năm tiêu chí.}
+\label{tab:hdfs-s3}
+\end{table}

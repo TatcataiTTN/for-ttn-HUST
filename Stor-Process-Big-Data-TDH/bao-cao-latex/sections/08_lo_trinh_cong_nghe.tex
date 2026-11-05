@@ -1,0 +1,51 @@
+\chapter{Lộ trình công nghệ và ứng dụng thực tế}
+\label{chuong:lo-trinh}
+
+Các chương trước mô tả từng công nghệ riêng lẻ. Chương này đặt chúng lên một bản đồ chung để thấy chúng ra đời theo thứ tự nào, từ bài toán của công ty nào, và được dùng vào việc gì.
+
+\section{Bản đồ bốn nhánh}
+
+\begin{figure}[!htbp]
+\centering
+\adjustbox{max width=\linewidth}{\input{figures/tikz/timeline}}
+\caption[Lộ trình phát triển theo bốn nhánh song song]{Lộ trình phát triển theo bốn nhánh song song. Nét đứt xám: ý tưởng từ bài báo Google chảy sang công nghệ mã nguồn mở. Nét liền màu: phụ thuộc lúc chạy
+(Pig, Hive, HBase, Oozie chạy trên Hadoop; HBase và Kafka dùng ZooKeeper; Kafka nạp dữ liệu vào HDFS). Hive mở mã 8/2008, thành dự án Apache cấp cao 10/2010 (mốc trên hình). Hình do nhóm tự vẽ.}
+\label{fig:timeline}
+\end{figure}
+
+Hình~\ref{fig:timeline} đọc theo thời gian (GFS 2003, MapReduce 2004, Bigtable và Chubby 2006, HBase và Pig 2008, Kafka 2011, YARN 2012) và theo vai trò (nghiên cứu nền tảng, lõi Hadoop, công cụ chạy trên lõi, streaming nạp dữ liệu vào HDFS). Bốn quan hệ ảnh hưởng ý tưởng (nét đứt): GFS và MapReduce sinh ra HDFS và Hadoop MapReduce; Bigtable sinh ra HBase; Chubby sinh ra ZooKeeper.
+Nét liền là phụ thuộc lúc chạy: HBase và Kafka bản cũ dựa vào ZooKeeper, nên lỗi của ZooKeeper làm dừng cả hai.
+
+\section{Mỗi công nghệ ra đời để giải một bài toán}
+
+Mỗi thành phần giải một bài toán cụ thể của một công ty (cột ``Ra đời tại'' của Bảng~\ref{tab:ung-dung}); mốc ngày của Pig, Hive, HBase, YARN nằm ở các chương tương ứng. Các framework xử lý sau YARN có nguồn gốc khác nhau: Spark ra đời ở AMPLab, UC Berkeley [18]; Flink bắt nguồn từ dự án Stratosphere ở Berlin [22]; Tez do Hortonworks phát triển.
+Mốc lấy từ trang phát hành của các dự án Apache, trang Apache Attic và các bài báo [1]--[5]; nhóm chưa kiểm tra trạng thái hiện nay của Pig, Tez, Flume, NiFi.
+
+\section{Ứng dụng thực tế}
+\label{muc:ung-dung}
+
+Bảng~\ref{tab:ung-dung} ghi mỗi công nghệ đã được dùng vào việc gì, theo các bài báo và giáo trình. Mọi con số trong bảng lấy nguyên từ nguồn ghi ở cột cuối, tại thời điểm bài báo công bố; nhóm không tự ước lượng số nào.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.1cm}p{2.0cm}p{9.2cm}p{1.2cm}@{}}
+\toprule
+\textbf{Công nghệ} & \textbf{Ra đời tại} & \textbf{Ứng dụng đã công bố} & \textbf{Nguồn} \\
+\midrule
+HDFS, GFS & Yahoo!, Google & Yahoo! năm 2010: khoảng 25\,000 máy chủ, 25 PB dữ liệu, cụm lớn nhất 3\,500 máy. Cụm B của GFS trong bài báo: 227 chunkserver, 180 TB đĩa. & [12], [1] \\
+MapReduce & Google & Viết lại hệ thống đánh chỉ mục tìm kiếm web (trên 20 TB đầu vào, năm đến mười job nối tiếp); học máy, phân cụm Google News và Froogle, báo cáo truy vấn phổ biến. & [2] \\
+YARN & Yahoo! & Yahoo! chạy YARN trên toàn bộ các cụm; MapReduce, Spark, Tez cùng chia một cụm. & [15] \\
+Hive & Facebook & Kho dữ liệu trên 700 TB cho báo cáo và phân tích ad hoc bằng HiveQL (năm 2010). & [13] \\
+Pig & Yahoo! & Chuỗi biến đổi dữ liệu nhiều bước (ETL) trên Hadoop, viết bằng Pig Latin. & [9], [21] \\
+HBase, Bigtable & Powerset, Google & Facebook Messages lưu tin nhắn trên HBase. Google: trên sáu mươi sản phẩm dùng Bigtable, như Analytics (bảng 200 TB), Earth (70 TB), Personalized Search (4 TB). & [14], [3] \\
+Sqoop & Cloudera & Nhập bảng từ cơ sở dữ liệu quan hệ vào HDFS hoặc Hive và xuất kết quả ngược lại. & [9] \\
+Kafka & LinkedIn & Dữ liệu hoạt động người dùng và số đo vận hành; năm 2011 nhận gần một tỉ thông điệp và hàng trăm GB mỗi ngày. & [5] \\
+Oozie & Yahoo! & Lập lịch chuỗi job theo ngày: Sqoop, rồi MapReduce hoặc Pig, rồi Hive, rồi gửi thông báo. & [9] \\
+ZooKeeper, Chubby & Yahoo!, Google & Chọn master của GFS và Bigtable (Chubby); giám sát RegionServer của HBase, chuyển đổi dự phòng NameNode; dịch vụ thu thập trang của Yahoo!. & [4], [9], [17] \\
+Cây quyết định trên MapReduce & Google & PLANET dựng cây quyết định và tổ hợp cây trên MapReduce cho bài toán quảng cáo; histogram phân vị của XGBoost là cách chọn ngưỡng xấp xỉ được dùng rộng rãi. & [19], [20] \\
+\bottomrule
+\end{tabular}
+\caption{Ứng dụng thực tế của từng công nghệ. Con số là của nguồn ở cột cuối.}
+\label{tab:ung-dung}
+\end{table}

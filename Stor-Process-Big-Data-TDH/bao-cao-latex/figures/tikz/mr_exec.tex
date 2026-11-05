@@ -1,0 +1,34 @@
+% Luồng thực thi MapReduce, vẽ lại theo [2], Figure 1.
+\begin{tikzpicture}[>=Stealth, font=\scriptsize,
+  box/.style={draw=hustnavy, fill=blue!4, rounded corners=2pt, align=center, minimum height=0.7cm, inner sep=3pt},
+  w/.style={draw=hustnavy, fill=white, ellipse, align=center, minimum width=1.5cm, minimum height=0.7cm, inner sep=2pt},
+  file/.style={draw=black!70, fill=black!8, align=center, minimum width=1.5cm, minimum height=0.6cm, inner sep=2pt},
+  stp/.style={text=hustred, font=\scriptsize\bfseries}]
+  \node[box] (up) at (6.2,4.4) {User Program};
+  \node[box] (ms) at (6.2,3.1) {Master};
+  \draw[->, dotted] (up) -- node[right, stp]{(1) fork} (ms);
+  \foreach \i/\y in {0/1.3,1/0,2/-1.3}{
+    \node[file] (in\i) at (0.4,\y) {split \i};
+    \node[w] (m\i) at (3.0,\y) {map};
+    \node[file] (f\i) at (6.0,\y) {tệp trung gian\\(đĩa cục bộ)};
+    \draw[->, black!60] (in\i) -- (m\i);
+    \draw[->, hustred, thick] (m\i) -- (f\i);
+  }
+  \node[stp] at (1.7,0.3) {(3) đọc};
+  \node[stp] at (4.5,0.3) {(4) ghi};
+  \foreach \i/\y in {0/0.65,1/-0.65}{
+    \node[w] (r\i) at (10.0,\y) {reduce};
+    \node[file] (o\i) at (12.6,\y) {tệp ra \i};
+    \draw[->, black!60] (r\i) -- (o\i);
+    \foreach \j in {0,1,2}{\draw[->, black!35] (f\j.east) -- (r\i.west);}
+  }
+  \node[stp, fill=white, inner sep=1pt] at (8.1,0.0) {(5) đọc từ xa};
+  \node[stp] at (11.3,1.15) {(6) ghi};
+  \draw[->, dotted] (ms) -- node[above, stp, sloped, pos=0.45]{(2) giao map} (m0.north);
+  \draw[->, dotted] (ms) -- node[above, stp, sloped, pos=0.5]{(2) giao reduce} (r0.north);
+  \node[font=\scriptsize\itshape, text=black!70] at (0.4,-2.2) {đầu vào};
+  \node[font=\scriptsize\itshape, text=black!70] at (3.0,-2.2) {pha map};
+  \node[font=\scriptsize\itshape, text=black!70] at (6.0,-2.2) {kết quả map};
+  \node[font=\scriptsize\itshape, text=black!70] at (10.0,-2.2) {pha reduce};
+  \node[font=\scriptsize\itshape, text=black!70] at (12.6,-2.2) {đầu ra};
+\end{tikzpicture}

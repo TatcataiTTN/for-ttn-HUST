@@ -1,0 +1,186 @@
+\chapter{Chọn ngưỡng chia cây quyết định trên luồng dữ liệu và trên cụm song song}
+\label{chuong:chon-nguong}
+
+Chương này giải thích ba bài báo của giảng viên [6], [7], [8] theo thứ tự: bài toán là gì, vì sao khó khi dữ liệu rất lớn, mỗi bài báo giải quyết bằng ý tưởng nào, và chúng nối với Hadoop ở chỗ nào.
+Hình và bảng có chú thích ``Nguồn'' được cắt nguyên trạng từ bài báo; ví dụ số và phần giải thích là của nhóm.
+
+\section{Bài toán: chọn một câu hỏi ``x có nhỏ hơn j không?''}
+
+Cây quyết định được dựng từ trên xuống. Tại mỗi nút, cây hỏi một câu dạng \emph{``thuộc tính $x$ có nhỏ hơn hoặc bằng $j$ không?''} rồi chia dữ liệu thành hai nhóm. Con số $j$ gọi là \textbf{ngưỡng chia}.
+Ngưỡng tốt là ngưỡng làm hai nhóm \emph{đồng nhất} nhất, nghĩa là các nhãn trong cùng một nhóm gần giống nhau. Hình~\ref{fig:vd-chia} cho hai ví dụ: bên trái các nhãn là số (hồi quy), bên phải nhãn là hai lớp (phân loại); cả hai đều có ngưỡng tốt nhất là $j = 4$.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.92\linewidth]{ta_fig1_split_crop.png}
+\caption[Hai ví dụ chọn ngưỡng: hồi quy và phân loại]{Nguồn: Phạm, Tạ, Vu, arXiv:2403.19867v4, Figure 1 (đã cắt bỏ chú thích gốc). Trái: ngưỡng $j = 4$ làm sai số bình phương nhỏ nhất. Phải: ngưỡng $j = 4$ làm tỉ lệ phân loại sai nhỏ nhất.}\label{fig:vd-chia}
+\end{figure}
+
+\paragraph{Đo độ ``đồng nhất''.} Có ba cách đo, gọi chung là hàm lỗi $L(j)$ (càng nhỏ càng tốt):
+\begin{itemize}
+  \item \textbf{Sai số bình phương trung bình} ($\Lmse$), cho nhãn là số: trong mỗi nhóm, lấy bình phương độ lệch của nhãn so với trung bình nhóm, cộng lại rồi chia cho tổng số điểm $m$.
+  \item \textbf{Tỉ lệ phân loại sai} ($\Lmis$), cho nhãn hai lớp: mỗi nhóm dự đoán theo lớp đa số, lỗi là số điểm thuộc lớp thiểu số, chia cho $m$.
+  \item \textbf{Gini} ($\Lgini$), cũng cho hai lớp nhưng phạt cả mức độ lẫn lộn trong nhóm, không chỉ số điểm bị nhầm.
+\end{itemize}
+Đặt $\OPT$ là giá trị nhỏ nhất của $L(j)$ trên mọi $j$. Một thuật toán \emph{xấp xỉ} chấp nhận tìm ngưỡng $\hat j$ có $L(\hat j) \le \OPT + \varepsilon$; $\varepsilon$ càng nhỏ thì càng tốt nhưng càng tốn tài nguyên.
+
+\section{Vì sao khó khi dữ liệu rất lớn}
+
+Nếu dữ liệu nằm gọn trong bộ nhớ, chỉ cần thử mọi $j$. Bài báo xét hai tình huống mà cách đó không dùng được.
+\begin{itemize}
+  \item \textbf{Luồng dữ liệu (streaming).} Dữ liệu chảy qua như gói tin mạng (bài toán dựng cây trên luồng có từ VFDT [10]), chỉ đọc được một hoặc vài lượt (\emph{pass}) và bộ nhớ nhỏ hơn nhiều so với cả luồng. Chi phí là cặp (bộ nhớ, số lượt).
+  \item \textbf{Cụm song song (MPC, Massively Parallel Computation).} Dữ liệu chia cho nhiều máy, mỗi máy chỉ nhớ được một phần nhỏ, máy trao đổi với nhau theo từng \emph{vòng} đồng bộ. Chi phí là số vòng. Bài báo coi MPC là phiên bản trừu tượng của MapReduce, Hadoop và Spark.
+\end{itemize}
+Hai tình huống có chung một tham số $\beta$: đổi bộ nhớ lấy số lượt (streaming) hoặc số vòng (MPC). Muốn ít bộ nhớ thì phải đọc nhiều lần hoặc giao tiếp nhiều vòng hơn.
+
+\section{Ý tưởng cốt lõi: chỉ cần ba con số cộng được}
+
+Với một đoạn các giá trị $x$, chỉ cần ba con số: số điểm $n$, tổng nhãn $s$ và tổng bình phương nhãn $q$. Từ đó sai số của đoạn là
+\begin{equation}
+  \mathrm{SSE} = q - \frac{s^2}{n}, \qquad m\,\Lmse(j) = \mathrm{SSE}(\text{nhóm trái}) + \mathrm{SSE}(\text{nhóm phải}).
+\end{equation}
+Ba con số này \textbf{cộng được}: gộp hai đoạn thì cộng từng con số tương ứng, và thứ tự các điểm đến không ảnh hưởng. Nhờ vậy mỗi máy có thể đếm phần của mình rồi cộng lại, và luồng có thể đọc theo bất kỳ thứ tự nào.
+
+\begin{algorithm}[H]
+\caption{Chính xác một lượt cho hồi quy (gõ lại theo [7], Algorithm 1)}\label{alg:1}
+\KwIn{luồng $(x_i, y_i)$, $i = 1, \dots, m$}
+\tcp{khi $(x_i, y_i)$ đến}
+$A_{x_i} \leftarrow A_{x_i} + 1$;\ \ $B_{x_i} \leftarrow B_{x_i} + y_i$;\ \ $C_{x_i} \leftarrow C_{x_i} + y_i^2$\;
+\tcp{hết luồng, với mỗi giá trị khác nhau $j$ của $\{x_1, \dots, x_m\}$}
+$\mu(j) \leftarrow \sum_{t \le j} B_t \big/ \sum_{t \le j} A_t$;\ \ $\gamma(j) \leftarrow \sum_{t > j} B_t \big/ \sum_{t > j} A_t$\;
+$L(j) \leftarrow \frac{1}{m}\Big(\sum_{t \le j} C_t + \mu(j)^2 \sum_{t \le j} A_t - 2\mu(j) \sum_{t \le j} B_t + \sum_{t > j} C_t + \gamma(j)^2 \sum_{t > j} A_t - 2\gamma(j) \sum_{t > j} B_t\Big)$ (quy hoạch động)\;
+\Return{$\arg\min_j L(j)$}\;
+\end{algorithm}
+
+\paragraph{Thuật toán chính xác một lượt (Thuật toán~\ref{alg:1}).} Với mỗi giá trị $x$ khác nhau, giữ ba bộ đếm $(A_x, B_x, C_x)$ tương ứng $(n, s, q)$. Đọc hết luồng rồi cộng dồn từ trái sang phải để có $(n, s, q)$ của mọi nhóm trái, nhóm phải là phần còn lại.
+Bộ nhớ tỉ lệ với số giá trị khác nhau $D$: đúng nhưng có thể quá lớn.
+
+\paragraph{Ví dụ tính tay.} Tám điểm $x = 1, \dots, 8$ với nhãn $y = (6, 8, 7, 7, 2, 3, 2, 1)$. Với $j = 4$, nhóm trái có nhãn $6, 8, 7, 7$ (trung bình 7), nhóm phải có $2, 3, 2, 1$ (trung bình 2). Mỗi nhóm có $\mathrm{SSE} = 2$ nên $L(4) = (2 + 2)/8 = 0{,}5$.
+Bảng~\ref{tab:vd8} cho thấy $j = 4$ tốt nhất, gấp 6 lần tốt hơn $j = 3$ hoặc $j = 5$ ($L = 3$), và gấp hơn 13 lần tốt hơn không chia ($L = 6{,}75$).
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$j$ & $(n,s,q)$ trái & $(n,s,q)$ phải & Tổng SSE & $L(j)$ \\
+\midrule
+2 & $(2,14,100)$ & $(6,22,116)$ & 37,33 & 4,67 \\
+3 & $(3,21,149)$ & $(5,15,67)$ & 24 & 3,00 \\
+\textbf{4} & $(4,28,198)$ & $(4,8,18)$ & \textbf{4} & \textbf{0,50} \\
+5 & $(5,30,202)$ & $(3,6,14)$ & 24 & 3,00 \\
+\bottomrule
+\end{tabular}
+\caption{Ví dụ 8 điểm (giả định). $\mathrm{SSE} = q - s^2/n$ tính cho từng nhóm.}
+\label{tab:vd8}
+\end{table}
+
+\section{Hai lượt: lấy mẫu chọn ứng viên, rồi đếm chính xác}
+
+Khi $D$ quá lớn, không cần thử mọi $j$. Ý tưởng: \textbf{đặt cọc đánh dấu ở những nơi có nhiều dữ liệu}, rồi chỉ thử ngưỡng tại các cọc.
+\begin{enumerate}
+  \item \emph{Lượt 1}: lấy ngẫu nhiên một mẫu nhỏ $k$ điểm bằng \textbf{reservoir sampling}. Đây là cách giữ mẫu trong khi đọc luồng mà không biết trước độ dài: mỗi điểm cuối cùng đều có xác suất $k/n$ như nhau, dù nó đến sớm hay muộn. Các giá trị trong mẫu là \emph{ứng viên}.
+  \item \emph{Lượt 2}: đọc lại luồng, với mỗi đoạn nằm giữa hai ứng viên liền kề thì đếm chính xác $(n, s, q)$, rồi chọn ứng viên có $L$ nhỏ nhất.
+\end{enumerate}
+
+\begin{algorithm}[H]
+\caption{Hai lượt, sai số cộng $\varepsilon$ cho hồi quy (gõ lại theo [7], Algorithm 2)}\label{alg:2}
+\textbf{Lượt 1:} lấy mẫu mỗi $x_i$ độc lập với xác suất $p = C \log N / (m\varepsilon)$, $C$ đủ lớn\;
+$S \leftarrow$ tập các giá trị khác nhau trong $\{x_i : x_i \text{ hoặc } x_i + 1 \text{ được lấy mẫu}\} \cup \{0, N\}$; $j_0 < j_1 < \dots < j_k$ là các phần tử của $S$\;
+\textbf{Lượt 2:} với mỗi $t$, tính $A_t = \sum_i [j_t < x_i \le j_{t+1}]$,\ $B_t = \sum_i [j_t < x_i \le j_{t+1}]\, y_i$,\ $C_t = \sum_i [j_t < x_i \le j_{t+1}]\, y_i^2$\;
+với mỗi $t$, quy hoạch động tính $L(j_t) = \frac{1}{m}\Big(\sum_{l < t} C_l + \mu(j_t)^2 \sum_{l < t} A_l - 2\mu(j_t) \sum_{l < t} B_l + \sum_{l \ge t} C_l + \gamma(j_t)^2 \sum_{l \ge t} A_l - 2\gamma(j_t) \sum_{l \ge t} B_l\Big)$\;
+\Return{$j_t$ có $L(j_t)$ nhỏ nhất}\;
+\end{algorithm}
+
+\paragraph{Vì sao đúng.} Mẫu lấy ngẫu nhiên nên giữa hai cọc liền kề chỉ còn rất ít điểm (cỡ $\varepsilon m$). Dịch ngưỡng đi qua vài điểm chỉ làm $L$ thay đổi rất ít (Lemma 5 của bài báo). Do đó ứng viên gần ngưỡng tối ưu nhất chỉ kém tối ưu $O(\varepsilon)$.
+Kết quả: bộ nhớ chỉ cỡ $\tO(1/\varepsilon)$, không phụ thuộc $D$, và sai số cộng $\varepsilon$ (Thuật toán~\ref{alg:2}, Định lý 1 ý 2).
+
+\begin{takeaway}[Định lý 1 ([7]): ba kết quả cho hồi quy]
+\begin{enumerate}[nosep]
+  \item Thuật toán một lượt dùng $\tO(D)$ bộ nhớ, thời gian cập nhật $O(1)$, hậu xử lý $O(D)$, tính ngưỡng tối ưu ($D$ là số giá trị khác nhau của $x$).
+  \item Thuật toán hai lượt, với xác suất cao dùng $\tO(1/\varepsilon)$ bộ nhớ, cập nhật $\tO(1)$, hậu xử lý $\tO(1/\varepsilon)$, tính ngưỡng $j$ có $L(j) \le \OPT + \varepsilon$.
+  \item Với mọi $\beta \in (0,1)$, thuật toán $O(1/\beta)$ lượt dùng $\tO(\varepsilon^{-2} N^{\beta})$ bộ nhớ, tính $j$ có $L(j) \le (1+\varepsilon)\OPT$. Đặt $\beta = 1/\log N$ thì được thuật toán $O(\log N)$ lượt dùng $\tO(\varepsilon^{-2})$ bộ nhớ.
+\end{enumerate}
+\end{takeaway}
+
+\paragraph{Đổi lượt lấy bộ nhớ.} Ý 3 của Định lý 1 cho sai số \emph{nhân} $(1+\varepsilon)\OPT$ với $O(1/\beta)$ lượt và bộ nhớ $\tO(N^{\beta}/\varepsilon^2)$, trong đó $N$ là miền giá trị. Ví dụ $N = 2^{20}$ và $\beta = 1/4$: bộ nhớ co lại còn cỡ $2^5 = 32$ ô nhưng cần $\lceil 1/\beta \rceil = 4$ đợt, mỗi đợt hai lượt, tổng 8 lượt.
+
+\section{Một lượt, và vì sao không thể làm tốt hơn}
+
+\paragraph{Gini quy về hồi quy.} Nếu mã hoá nhãn hai lớp thành $0$ và $1$ thì với mọi ngưỡng,
+\begin{equation}
+  \Lgini(j) = 2\,\Lmse(j).
+\end{equation}
+Vậy mọi thuật toán cho hồi quy dùng được cho Gini mà không phải viết riêng, và hai tiêu chí chọn cùng một ngưỡng (Chương~\ref{chuong:thi-nghiem} kiểm lại trên dữ liệu thật: sai lệch lớn nhất $2 \times 10^{-16}$).
+
+\paragraph{Thuật toán một lượt (bài [8]).} Muốn không đọc lại luồng, cần đếm \emph{gần đúng} số điểm trong một khoảng ngay khi đọc. Bài báo dùng \textbf{Count-Min sketch}: một bảng băm nhỏ, mỗi điểm cộng vào vài ô, và khi tra thì lấy giá trị nhỏ nhất trong các ô đó. Cấu trúc này \emph{chỉ đếm dư, không bao giờ đếm thiếu}; Theorem 2 cho biết sai số tối đa là $W/k$ với $W$ là tổng khối lượng cả luồng. Thuật toán giữ ba sketch (đếm, tổng nhãn, tổng bình phương nhãn)
+và ước lượng $(n, s, q)$ của mọi nhóm. Kết quả: một lượt, bộ nhớ $\tO(M^2/\varepsilon)$ với nhãn nằm trong $[0, M]$.
+
+\begin{takeaway}[Định lý 2 ([8]): Count-Min cho truy vấn khoảng]
+Cho luồng chỉ thêm các cặp $(x_i, y_i)$, $x_i \in [N]$, $y_i \in \{0, \dots, M\}$. Với khoảng $R = [l, r]$ đặt $f_R = \sum_{i:\, x_i \in R} y_i$ và $W = \sum_i y_i$. Tồn tại cấu trúc dữ liệu dùng $\tO(k)$ bit và thời gian cập nhật $\tO(1)$ sao cho, với xác suất cao và mọi khoảng $R$, ước lượng $\widehat{f}_R$ thoả $f_R \le \widehat{f}_R \le f_R + W/k$.
+\end{takeaway}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+\textbf{Bài toán} & \textbf{Loại cận} & \textbf{Số lượt} & \textbf{Bộ nhớ} \\
+\midrule
+Hồi quy & trên, bài [7] & 2 & $\tO(M^2/\varepsilon)$ \\
+Hồi quy & trên, bài [8] & 1 & $\tO(M^2/\varepsilon)$ \\
+Phân loại sai & trên, bài [7] & 1 & $\tO(1/\varepsilon)$ \\
+Gini & trên, bài [7] & 1 & $\tO(1/\varepsilon^2)$ \\
+Gini & trên, bài [8] & 1 & $\tO(1/\varepsilon)$ \\
+Hồi quy & dưới, bài [8] & 1 & $\Omega(M^2/\varepsilon)$ \\
+Phân loại sai & dưới, bài [8] & 1 & $\Omega(1/\varepsilon)$ \\
+Gini & dưới, bài [8] & 1 & $\Omega(1/\varepsilon)$ \\
+\bottomrule
+\end{tabular}
+\caption[Cận trên và cận dưới bộ nhớ cho các hàm lỗi trong mô hình streaming]{Cận trên và cận dưới bộ nhớ cho các hàm lỗi trong mô hình streaming, gõ lại theo [8], Table 1 (mọi sai số là cộng $\varepsilon$). Mục ``[29]'' của bảng gốc là bài [7].}
+\label{tab:cm-bounds}
+\end{table}
+
+\paragraph{Cận dưới: không thể dùng ít bộ nhớ hơn.} Bảng~\ref{tab:cm-bounds} tóm tắt cận trên và cận dưới của ba hàm lỗi. Bài báo chứng minh bộ nhớ $\Omega(M^2/\varepsilon)$ (hồi quy) và $\Omega(1/\varepsilon)$ (phân loại, Gini) là không tránh được, bằng cách \emph{quy dẫn} từ bài toán \textbf{Index}: Alice giữ chuỗi $n$ bit, Bob giữ một vị trí $i$ và phải đoán bit $z_i$ chỉ từ một tin nhắn của Alice. Biết rằng tin nhắn phải dài cỡ $n$ bit.
+Cách quy dẫn: Alice biến mỗi bit thành một khối điểm trong luồng, Bob thêm hai khối ``neo'' nặng ở hai bên vị trí $i$. Khi đó có hai ngưỡng cạnh tranh, và ngưỡng nào tốt hơn phụ thuộc đúng bit $z_i$. Thuật toán streaming nào tìm được ngưỡng đủ tốt thì ``nhớ'' được bit đó.
+
+Số cụ thể với $n = 4$, $z = (0,1,1,0)$, $i = 2$ (khối Alice $B = 4$ điểm, neo của Bob $T = 1\,600$ điểm, tổng $m = 3\,216$): hai ngưỡng có $L(j^-) = 0{,}00124$ và $L(j^+) = 0{,}00248$, ngưỡng $j^-$ thắng vì $z_2 = 1$.
+Đổi $z_2 = 0$ thì thứ tự đảo lại. Chênh lệch giữa hai ngưỡng tỉ lệ $1/n$, nên muốn phân biệt chúng thì sai số cho phép $\varepsilon$ phải cỡ $1/n$, tức bộ nhớ phải cỡ $1/\varepsilon$ bit.
+
+\section{Phiên bản song song: MPC}
+\label{muc:mpc}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{Bài toán} & \textbf{Bộ nhớ mỗi máy} & \textbf{Số vòng} & \textbf{Sai số đảm bảo} \\
+\midrule
+Hồi quy, phân loại sai & $\tO(\sqrt{m})$ & $O(1)$ & $L(j) \le \OPT + 1/\sqrt{m}$ \\
+Hồi quy, phân loại sai & $\tO(\varepsilon^{-2} m^{\beta})$ & $O(1/\beta)$ & $L(j) \le (1+\varepsilon)\OPT$ \\
+Gini & $\tO(\sqrt{m})$ & $O(1)$ & $\Lgini(j) \le \OPT + 1/m^{0{,}25}$ \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả trong mô hình MPC ($m$ quan sát, $m^{1-\beta}$ máy, mỗi máy nhớ $\tO(m^{\beta})$), gõ lại theo [6], Figure 3.}
+\label{fig:mpc}
+\end{table}
+
+Bảng~\ref{fig:mpc} tóm tắt kết quả. Với $\beta = 1/2$, thuật toán dùng khoảng $\sqrt{m}$ máy, mỗi máy giữ $\tO(\sqrt{m})$ bộ nhớ, chỉ $O(1)$ vòng, sai số cộng $1/\sqrt{m}$ cho hồi quy và phân loại sai; Gini có sai số thô hơn, $1/m^{0{,}25}$.
+Các bước, mỗi bước là một vòng đồng bộ:
+\begin{enumerate}
+  \item Sắp xếp các điểm theo $x$ trên cả cụm (đây là phép sắp xếp phân tán quen thuộc của MapReduce), mỗi máy giữ một đoạn liên tiếp.
+  \item Mỗi máy lấy mẫu độc lập và gửi mẫu về một máy trung tâm.
+  \item Máy trung tâm chọn ứng viên như thuật toán hai lượt và phát cho mọi máy.
+  \item Mỗi máy đếm $(n, s, q)$ cho các đoạn ứng viên của mình và gửi về; máy trung tâm cộng lại và chọn ngưỡng tốt nhất.
+\end{enumerate}
+
+\section{Liên hệ với Hadoop và điều còn mở}
+
+\begin{itemize}
+  \item \textbf{Một vòng MPC là một lần shuffle.} Mỗi job MapReduce ghi kết quả map lên đĩa cục bộ rồi reducer kéo qua mạng (Chương~\ref{chuong:mr-yarn}); nên kết quả ``$O(1)$ vòng'' nghĩa là chỉ vài job nối tiếp.
+  \item \textbf{Count-Min cộng được từng ô}, nên mỗi mapper dựng sketch riêng rồi reducer cộng lại, giống vai trò của Combiner. Đây là suy luận của nhóm, không phải khẳng định của bài báo.
+\end{itemize}
+
+\begin{caveat}{Điều còn mở}
+Hàng thứ ba của Figure 2 trong bài [7] ghi hồi quy và phân loại sai cùng $\tO(1/\varepsilon)$ bộ nhớ trong một lượt, trong khi Theorem 1 chỉ nêu thuật toán hai lượt cho hồi quy; nhóm chắc chắn về trường hợp phân loại sai, còn với hồi quy kết quả một lượt chỉ rõ ở bài [8].
+Bài [8] không xét MPC, và bảng MPC của bài [6], [7] chỉ có cận trên, chưa có cận dưới.
+\end{caveat}

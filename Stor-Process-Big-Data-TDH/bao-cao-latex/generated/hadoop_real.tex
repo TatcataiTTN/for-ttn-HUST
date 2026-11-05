@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Map ra} & \textbf{Reduce nhận} & \textbf{Tỉ lệ} & \textbf{Shuffle (MB)} & \textbf{Thời gian (s)} \\
+\midrule
+16 mapper, có Combiner & 2\,102\,451 & 462\,144 & 22,0\% & 6,49 & 54 đến 63 \\
+16 mapper, không Combiner & 2\,102\,451 & 2\,102\,451 & 100,0\% & 21,64 & 39 đến 91 \\
+4 mapper, có Combiner & 2\,102\,451 & 318\,191 & 15,1\% & 4,80 & 34 đến 48 \\
+4 mapper, không Combiner & 2\,102\,451 & 2\,102\,451 & 100,0\% & 21,64 & 31 đến 39 \\
+\bottomrule
+\end{tabular}

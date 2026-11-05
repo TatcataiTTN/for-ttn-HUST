@@ -1,0 +1,78 @@
+\chapter{Kafka, Oozie và ZooKeeper}
+\label{chuong:kafka-oozie-zk}
+
+Ba công cụ trong chương này không trực tiếp xử lý dữ liệu. Kafka nhận và phân phối luồng sự kiện, Oozie lập lịch job, ZooKeeper giữ trạng thái chung cho các thành phần khác.
+
+\section{Apache Kafka}
+
+Kafka là nền tảng streaming phân tán, triển khai mô hình đăng ký và phát (publish-subscribe): \textit{producer} gửi thông điệp vào các \textit{topic}, \textit{consumer} đăng ký nhận từ topic.
+Kafka được phát triển tại LinkedIn [5] rồi mở nguồn, trở thành dự án Apache. Trong hệ sinh thái Hadoop, Kafka đảm nhận tầng thu thập và phân phối sự kiện, là nguồn dữ liệu đầu vào liên tục
+cho Spark, Storm hoặc để lưu vào HDFS, HBase. Producer và consumer không kết nối trực tiếp mà thông qua Kafka như một hàng đợi sự kiện bền vững, chịu lỗi: nếu một thành phần chậm hoặc gián đoạn,
+Kafka vẫn giữ dòng dữ liệu cho tới khi nó bắt kịp. Số đường kết nối cũng giảm từ $N \times M$ (mỗi nguồn nối mỗi đích) xuống $N + M$.
+
+\paragraph{Ứng dụng tại LinkedIn.} Bài báo gốc [5] viết cho dữ liệu hoạt động của người dùng (lượt xem trang, tìm kiếm, chia sẻ) và số đo vận hành của hệ thống. Khi bài báo ra đời, Kafka đã chạy ở LinkedIn hơn sáu tháng, mỗi ngày nhận hàng trăm GB dữ liệu và gần một tỉ thông điệp.
+
+\subsection{Topic, partition, offset và log}
+
+Hình~\ref{fig:kafka-log} cho thấy một partition lưu thế nào: log chia thành các segment, và một chỉ số trong bộ nhớ ghi offset đầu của mỗi segment để tìm thông điệp nhanh.
+
+\begin{figure}[!htbp]
+\centering
+\adjustbox{max width=0.9\linewidth}{\input{figures/tikz/kafka_log}}
+\caption[Log của Kafka: chỉ số trong bộ nhớ trỏ tới các segment]{Log của Kafka, vẽ lại theo Kreps, Narkhede, Rao [5], Figure 2. Chỉ số trong bộ nhớ ánh xạ offset đầu của mỗi segment; ghi nối ở cuối log, consumer đọc tuần tự.}
+\label{fig:kafka-log}
+\end{figure}
+
+\begin{itemize}
+  \item Mỗi topic chia thành nhiều \textbf{partition}; mỗi partition là một log có thứ tự, ghi nối vào cuối, đọc tuần tự, chia thành các segment file. Kafka đảm bảo thứ tự \emph{trong từng partition}.
+  \item Mỗi thông điệp được đánh địa chỉ bằng \textbf{offset} logic trong log, không có message id riêng. Consumer tự nhớ mình đã đọc tới đâu (broker không giữ trạng thái đó: \emph{stateless broker}),
+        nên có thể tua lại offset cũ để đọc lại dữ liệu.
+  \item Dữ liệu được lưu giữ theo thời gian cấu hình (điển hình 7 ngày), không bị xoá sau khi đọc như hàng đợi cổ điển.
+  \item \textbf{Consumer group}: mỗi thông điệp chỉ giao cho một consumer trong nhóm; các nhóm khác nhau đọc độc lập toàn bộ dữ liệu mà không ảnh hưởng nhau (multi-subscriber).
+\end{itemize}
+
+\section{Apache Oozie}
+
+Oozie là hệ thống quản lý và lập lịch luồng công việc cho Hadoop, khởi nguồn tại Yahoo!. Một \emph{workflow} là đồ thị có hướng không chu trình (DAG): đỉnh là \textit{action} (một tác vụ Hadoop cụ thể) hoặc \textit{control node}
+(bắt đầu, kết thúc, rẽ nhánh, fork, join), cạnh là luồng thực thi và điều kiện chuyển tiếp. Ví dụ: chạy job MapReduce A; nếu thành công thì chạy tiếp job Hive B, nếu thất bại thì gửi email và kết thúc.
+Oozie có action dựng sẵn cho MapReduce, Pig, Hive, Sqoop, DistCp, Java và shell; \textit{Coordinator} cho phép lên lịch lặp lại workflow theo thời gian hoặc theo sự sẵn sàng của dữ liệu (ví dụ mỗi ngày 1 giờ sáng:
+nhập dữ liệu bằng Sqoop, xử lý bằng MapReduce hoặc Pig, kết xuất ra bảng Hive, gửi thông báo). Nếu workflow thất bại giữa chừng, có thể sửa lỗi và chạy lại từ bước lỗi.
+
+\begin{caveat}[Trạng thái hiện nay]
+Theo trang Apache Attic, Oozie ngừng phát triển (retired) từ tháng 2/2025 và việc chuyển vào Attic hoàn tất tháng 4/2025; Sqoop retired từ năm 2021. Giáo trình mô tả Oozie như một công cụ đang dùng;
+báo cáo giữ nội dung đó và ghi thêm trạng thái để người đọc không hiểu nhầm.
+\end{caveat}
+
+\section{Apache ZooKeeper}
+\label{muc:zk}
+
+\subsection{Nguồn gốc: dịch vụ khoá Chubby}
+
+ZooKeeper là dịch vụ điều phối cho hệ phân tán, do Yahoo! phát triển dựa trên ý tưởng của Chubby, dịch vụ khoá của Google [4].
+Một Chubby cell gồm khoảng năm server (replica) dùng giao thức đồng thuận Paxos để bầu ra một master; cell chỉ hoạt động khi đa số, tức 3 trong 5 replica, còn chạy. GFS và Bigtable dùng Chubby để chọn master và để client tìm master.
+
+Figure 2 của bài báo Chubby giải thích cách client giữ session khi master đổi: client giữ \emph{session lease}, gia hạn bằng KeepAlive. Khi master chết, lease của client hết hạn, client vào \emph{grace period}:
+nó chặn các lời gọi API nhưng chưa huỷ session. Nếu master mới được bầu trong vài giây, client nối lại như không có gì xảy ra. ZooKeeper có ý tưởng tương tự: session có timeout và client gửi heartbeat; leader mới được bầu bằng giao thức ZAB.
+ZAB giống Paxos ở chỗ cần đa số server đồng ý, nhưng được thiết kế riêng cho mô hình primary-backup [16]. Tại Yahoo!, ZooKeeper được dùng cho dịch vụ thu thập trang của hệ thống crawler (Fetching Service) [17].
+
+\subsection{Cây znode và năm chức năng}
+
+ZooKeeper cung cấp một kho dữ liệu phân tán dạng cây thư mục gồm các \textbf{znode}; nhiều client đọc ghi cấu hình hoặc trạng thái chia sẻ. Từ đó hiện thực năm chức năng:
+\begin{enumerate}
+  \item \textbf{Quản lý cấu hình}: lưu và phân phát cấu hình cho các node (ví dụ địa chỉ NameNode chính).
+  \item \textbf{Đặt tên}: không gian tên chung để dịch vụ đăng ký và tìm nhau.
+  \item \textbf{Đồng bộ hoá phân tán}: khoá, hàng rào (barrier), thay vì mỗi nhóm tự cài thuật toán khoá dễ lỗi.
+  \item \textbf{Dịch vụ nhóm}: theo dõi thành viên, ví dụ danh sách RegionServer đang sống của HBase; node rời đi thì các node khác được báo.
+  \item \textbf{Bầu chọn leader}: đảm bảo một và chỉ một node là leader tại một thời điểm, nhờ cơ chế \emph{ephemeral znode}.
+\end{enumerate}
+Client có thể đăng ký \textit{watch} để được báo ngay khi dữ liệu đổi hoặc node xuất hiện hay biến mất.
+
+\paragraph{Thuật toán bầu leader bằng znode tuần tự.} Mỗi ứng viên tạo một znode vừa \emph{ephemeral} (tự biến mất khi ứng viên chết) vừa \emph{sequential} (ZooKeeper gắn số thứ tự tăng dần) dưới cùng một thư mục;
+ứng viên có số thứ tự \textbf{nhỏ nhất} đang tồn tại là leader. Khi leader chết, znode của nó biến mất và ứng viên có số nhỏ nhất kế tiếp thành leader.
+Ví dụ: bốn znode $\{A{:}7, B{:}5, C{:}9, D{:}11\}$ cho leader $B$ ($5$ nhỏ nhất); $B$ chết còn $\{A{:}7, C{:}9, D{:}11\}$ thì $A$ lên thay; $A$ chết thì $C$.
+(Số thứ tự này là chỉ số của znode tuần tự, khác với mã giao dịch zxid của ZooKeeper.)
+
+\subsection{ZooKeeper trong hệ sinh thái Hadoop}
+\label{muc:zk-hadoop}
+
+Giáo trình (tr.35--36) nêu bốn nơi dùng ZooKeeper: HDFS High Availability (giám sát NameNode, kích hoạt failover), YARN (lưu ResourceManager đang là chủ, bầu leader khi ResourceManager HA chuyển giao), HBase (theo dõi RegionServer, điều phối Master, bầu Master dự phòng) và Kafka bản cũ (thông tin broker, topic, partition, cho tới khi chuyển sang KRaft).

@@ -41,18 +41,18 @@ def imgs_slide(title, items, body_after="", gap=18, maxh=None):
     """Slide gồm nhiều ảnh cắt từ bài báo xếp ngang, mỗi ảnh có chú thích nguồn; items = [(file, caption, flex)]."""
     cells = "".join(
         f'<figure style="margin:0;flex:{fl}"><img src="../assets/images/papers/{f}" alt="" style="width:100%;height:auto;{('max-height:'+str(maxh)+'px;width:auto;max-width:100%;') if maxh else ''}'
-        f'border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:.76rem;'
+        f'border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:20px;'
         f'color:var(--muted);margin-top:4px">{cap}</figcaption></figure>' for f, cap, fl in items)
     return slide(title, f'<div style="display:flex;gap:{gap}px;align-items:flex-start;justify-content:center">{cells}</div>{body_after}')
 
-def figslide(title, img, src, rows, side=True, img_w="56%"):
+def figslide(title, img, src, rows, side=True, img_w="50%"):
     """Slide hình gốc từ bài báo nền tảng (crop nguyên trạng, ghi nguồn) + bảng đối chiếu sang thuật ngữ Hadoop."""
     im = (f'<figure style="margin:0"><img src="../assets/images/papers/{img}" alt="{title}" '
-          f'style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff">'
-          f'<figcaption style="font-size:.78rem;color:var(--muted);margin-top:4px">{src}</figcaption></figure>')
+          f'style="max-width:100%;max-height:380px;width:auto;height:auto;display:block;margin:0 auto;border:1px solid var(--border);border-radius:8px;background:#fff">'
+          f'<figcaption style="color:var(--muted);margin-top:4px">{src}</figcaption></figure>')
     tb = tbl(["Trong bài báo gốc", "Trong hệ sinh thái Hadoop"], rows, dense=True)
     if side:
-        return slide(title, f'<div style="display:flex;gap:22px;align-items:flex-start"><div style="flex:0 0 {img_w}">{im}</div><div style="flex:1">{tb}</div></div>')
+        return slide(title, f'<div style="display:flex;gap:22px;align-items:flex-start"><div style="flex:0 0 {img_w}">{im}</div><div style="flex:1;min-width:0">{tb}</div></div>')
     return slide(title, f'<div style="max-width:{img_w};margin:0 auto 12px">{im}</div>{tb}')
 
 def tblock(header, items):
@@ -66,9 +66,9 @@ SLIDES = []
 # ---------- Title ----------
 SLIDES.append(f"""<div class="mdeck-slide"><div class="kicker">IT4931: Lưu trữ &amp; xử lý dữ liệu lớn · Bài tập lớn</div>
 <h2>Hệ sinh thái Hadoop</h2>
-<p style="font-size:1.05rem;color:var(--muted)">Chương 2: Lưu trữ và Xử lý Dữ liệu Lớn (Trần Văn Đặng, Nguyễn Hữu Đức, Nguyễn Bình Minh, Trần Việt Trung, ĐH Bách Khoa Hà Nội)</p>
+<p style="font-size:20px;color:var(--muted)">Chương 2: Lưu trữ và Xử lý Dữ liệu Lớn (Trần Văn Đặng, Nguyễn Hữu Đức, Nguyễn Bình Minh, Trần Việt Trung, ĐH Bách Khoa Hà Nội)</p>
 <p><b>Nhóm 1</b> · {" · ".join(MEMBERS)}</p>
-<p style="color:var(--muted);font-size:.9rem">Giảng viên: Tạ Duy Hoàng &nbsp;·&nbsp; Bài giảng chuyên đề &nbsp;·&nbsp; __SLIDE_COUNT__ slide</p></div>""")
+<p style="color:var(--muted);font-size:20px">Giảng viên: Tạ Duy Hoàng &nbsp;·&nbsp; Bài giảng chuyên đề &nbsp;·&nbsp; __SLIDE_COUNT__ slide</p></div>""")
 
 # ---------- Overview ----------
 SLIDES.append(slide("Nội dung &amp; mục tiêu trình bày",
@@ -475,7 +475,7 @@ SLIDES.append(slide("Mỗi công nghệ ra đời để giải một bài toán 
     dense=True)))
 
 SLIDES.append(slide("Lộ trình phát triển: từ 2 bài báo Google tới hệ sinh thái", f"""
-<p style="font-size:.9rem">Nét đứt xám = ý tưởng từ bài báo Google; nét liền = phụ thuộc lúc chạy (công cụ chạy trên Hadoop, HBase và Kafka dùng ZooKeeper, Kafka nạp dữ liệu vào HDFS).</p>
+<p style="font-size:20px;margin:4px 0">Nét đứt xám: ý tưởng từ bài báo Google. Nét liền: phụ thuộc lúc chạy (chạy trên Hadoop, dùng ZooKeeper, nạp dữ liệu vào HDFS).</p>
 {tech_timeline_svg()}
 """))
 
@@ -557,8 +557,8 @@ SLIDES.append(slide("Hai thế giới gặp nhau", tbl(
      ["Mục tiêu chung", "Chọn ngưỡng chia cây quyết định sai số $\\le \\mathrm{OPT}+\\varepsilon$, tốn ít bộ nhớ nhất", "Cùng bài toán, tốn ít vòng giao tiếp nhất"]]
 ) + callout('warn', 'Điểm khác với công trình nền tảng', 'Domingos-Hulten (KDD 2000) giả định luồng vô hạn, dữ liệu i.i.d. và chỉ xét phân loại. Các bài của thầy không cần giả định đó, có cả hồi quy, và có đảm bảo chứng minh được.')))
 
-SLIDES.append(slide("Bài báo 1: Finding Decision Tree Splits in Streaming and MPC (arXiv 2024)", f"""
-<figure style="margin:6px 0 12px"><img src="../assets/images/papers/ta1_title.png" alt="Tên bài báo và tác giả" style="max-width:620px;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:.78rem;color:var(--muted);margin-top:4px">Trang đầu bài báo, arXiv:2403.19867v1 [cs.DS], 28/03/2024.</figcaption></figure>
+SLIDES.append(slide("Bài báo 1: Finding Decision Tree Splits (arXiv 2024)", f"""
+<figure style="margin:6px 0 12px"><img src="../assets/images/papers/ta1_title.png" alt="Tên bài báo và tác giả" style="max-width:620px;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:20px;color:var(--muted);margin-top:4px">Trang đầu bài báo, arXiv:2403.19867v1 [cs.DS], 28/03/2024.</figcaption></figure>
 {tblock('Bài toán &amp; kết quả chính', [
     'Đầu vào: 1 luồng quan sát <i>x</i><sub>i</sub> ∈ [N] cùng nhãn <i>y</i><sub>i</sub> ∈ [0, M] (hồi quy) hoặc {-1, +1} (phân loại).',
     'Mục tiêu: tìm ngưỡng chia j tối ưu, cực tiểu sai số bình phương trung bình (hồi quy) hoặc tỉ lệ phân loại sai (phân loại).',
@@ -566,8 +566,8 @@ SLIDES.append(slide("Bài báo 1: Finding Decision Tree Splits in Streaming and 
     'Bổ sung cho công trình nền tảng của Domingos &amp; Hulten (KDD 2000) về học cây quyết định trên luồng dữ liệu.'])}
 """))
 
-SLIDES.append(slide("Bài báo 2: Constructing Decision Trees from Data Streams (ISIT 2025)", f"""
-<figure style="margin:6px 0 12px"><img src="../assets/images/papers/ta2_title.png" alt="Tên bài báo và tác giả" style="max-width:560px;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:.78rem;color:var(--muted);margin-top:4px">Trang đầu bài báo, arXiv:2403.19867v4 [cs.DS], 16/04/2025, công bố tại ISIT 2025 (cùng mã arXiv với bài 1, bản sửa đổi sâu, đổi tên).</figcaption></figure>
+SLIDES.append(slide("Bài báo 2: Constructing Decision Trees (ISIT 2025)", f"""
+<figure style="margin:6px 0 12px"><img src="../assets/images/papers/ta2_title.png" alt="Tên bài báo và tác giả" style="max-width:560px;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:20px;color:var(--muted);margin-top:4px">Trang đầu bài báo, arXiv:2403.19867v4 [cs.DS], 16/04/2025, công bố tại ISIT 2025 (cùng mã arXiv với bài 1, bản sửa đổi sâu, đổi tên).</figcaption></figure>
 {tblock('Khác biệt so với bài báo 1', [
     'Cả hai bài đều <b>không</b> giả định dữ liệu i.i.d. hay luồng vô hạn như Domingos-Hulten: khác biệt nằm ở kết quả, không ở giả định.',
     'Thêm tiêu chí Gini impurity cho phân loại (bài 1 chỉ có tỉ lệ phân loại sai).',
@@ -575,8 +575,8 @@ SLIDES.append(slide("Bài báo 2: Constructing Decision Trees from Data Streams 
     'Phần MPC viết lại theo cùng tham số $\\beta$ (Theorem 13, 14); phần tóm tắt nêu thẳng MapReduce, Hadoop, Spark. Thuật toán vẫn tìm 1 điểm chia (cây sâu 1); muốn cây sâu hơn thì áp dụng lặp lại.'])}
 """))
 
-SLIDES.append(slide("Bài báo 3: Nearly Optimal Bounds for Decision Tree Splits (ESA 2026)", f"""
-<figure style="margin:6px 0 12px"><img src="../assets/images/papers/ta3_title.png" alt="Tên bài báo và tác giả" style="max-width:560px;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:.78rem;color:var(--muted);margin-top:4px">Trang đầu bài báo, arXiv:2604.20394v2 [cs.DS], 07/07/2026, công bố tại ESA 2026.</figcaption></figure>
+SLIDES.append(slide("Bài báo 3: Nearly Optimal Bounds (ESA 2026)", f"""
+<figure style="margin:6px 0 12px"><img src="../assets/images/papers/ta3_title.png" alt="Tên bài báo và tác giả" style="max-width:560px;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:20px;color:var(--muted);margin-top:4px">Trang đầu bài báo, arXiv:2604.20394v2 [cs.DS], 07/07/2026, công bố tại ESA 2026.</figcaption></figure>
 {tblock('Cận trên &amp; cận dưới gần tối ưu', [
     'Hồi quy (nhãn trong {0,…,M}): thuật toán 1 lượt duyệt, bộ nhớ Õ(M²/ε), sai số cộng ε so với điểm chia tối ưu — cải tiến thuật toán 2 lượt duyệt của Phạm &amp; cộng sự (ISIT 2025, chính là bài báo 2).',
     'Cận dưới khớp: chứng minh Ω(M²/ε) bộ nhớ là cần thiết, suy ra bằng reduction từ bài toán Index.',
@@ -585,8 +585,8 @@ SLIDES.append(slide("Bài báo 3: Nearly Optimal Bounds for Decision Tree Splits
 """))
 
 SLIDES.append(slide("Hình gốc: bảng kết quả streaming và MPC dùng chung tham số $\\beta$", """<div style="display:flex;flex-direction:column;align-items:center;gap:12px">
-<figure style="margin:0;width:62%"><img src="../assets/images/papers/ta_fig2_stream.png" alt="" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:.76rem;color:var(--muted);margin-top:4px">Figure 2 (arXiv:2403.19867v4): streaming, cột Space và No. of passes.</figcaption></figure>
-<figure style="margin:0;width:62%"><img src="../assets/images/papers/ta_fig3_mpc.png" alt="" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:.76rem;color:var(--muted);margin-top:4px">Figure 3 (cùng bài): MPC, cột Space per machine và No. of rounds.</figcaption></figure></div>"""))
+<figure style="margin:0;width:62%"><img src="../assets/images/papers/ta_fig2_stream.png" alt="" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:20px;color:var(--muted);margin-top:4px">Figure 2 (arXiv:2403.19867v4): streaming, cột Space và No. of passes.</figcaption></figure>
+<figure style="margin:0;width:62%"><img src="../assets/images/papers/ta_fig3_mpc.png" alt="" style="width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff"><figcaption style="font-size:20px;color:var(--muted);margin-top:4px">Figure 3 (cùng bài): MPC, cột Space per machine và No. of rounds.</figcaption></figure></div>"""))
 
 SLIDES.append(slide("Streaming và MPC trả giá cho cùng một phép đếm theo khoảng", f"""
 <p style="margin:0 0 10px">Mọi ngưỡng $j$ chỉ cần các số đếm $f_R$ (kèm nhãn) trên khoảng $R\\subseteq[1,N]$. Hai mô hình khác nhau ở thứ phải <b>trả giá</b>:</p>
@@ -703,29 +703,51 @@ HUST_THEME = """<style>
 .mdeck-slide.th2{background-image:url(../assets/images/hust-theme/content-logo.png)}
 .mdeck-slide.th3{background-image:url(../assets/images/hust-theme/content-hust.png)}
 .mdeck-slide.th0 h2,.mdeck-slide.th1 h2,.mdeck-slide.th2 h2,.mdeck-slide.th3 h2{position:absolute;left:60px;right:96px;top:0;height:68px;
-  margin:0;display:flex;align-items:center;color:#fff;font-size:1.42rem;line-height:1.15}
+  margin:0;display:flex;align-items:center;color:#fff;font-size:34px;line-height:1.1}
 .mdeck-slide.has-logo h2{right:230px;padding-right:0}
 .mdeck-slide .hust-emblem{position:absolute;top:6px;right:20px;height:56px;width:auto}
 .mdeck-slide.part-divider{background-image:url(../assets/images/hust-theme/section.png);padding:0 80px}
-.mdeck-slide.part-divider h2{position:static;color:#fff}
+.mdeck-slide.part-divider h2{position:static;color:#fff;font-size:52px}
+.mdeck-slide.part-divider .part-list{font-size:28px;max-width:900px}.mdeck-slide.part-divider .part-list li{font-size:28px}.mdeck-slide.part-divider .kicker{font-size:24px}
 .mdeck-slide.cover{background-image:url(../assets/images/hust-theme/title.png);padding:150px 560px 70px 70px;align-items:flex-start}
-.mdeck-slide.cover h2{font-size:2.3rem}
+.mdeck-slide.cover h2{font-size:56px}
+.mdeck-slide.cover p,.mdeck-slide.cover div{font-size:24px}
+.mdeck-slide.endcard p,.mdeck-slide.endcard li,.mdeck-slide.endcard div{font-size:26px}
+.mdeck-slide.endcard h2{font-size:44px}
 .mdeck-slide.endcard{background-image:url(../assets/images/hust-theme/end-empty.png);padding:150px 60px 70px 540px;align-items:flex-start}
 .mdeck-slide b,.mdeck-slide strong{color:var(--hred)}
 .mdeck-slide.part-divider b,.mdeck-slide.part-divider strong{color:#fff}
-.mdeck-slide p,.mdeck-slide li{font-size:1.04rem;line-height:1.42}
-.mdeck-slide table{font-size:.92rem}
-.mdeck-slide table.dense{font-size:.8rem}
+.mdeck-slide p,.mdeck-slide li{font-size:max(20px,calc(28px*var(--k,1)));line-height:1.36}
+.mdeck-slide>*{flex-shrink:0}
+.mdeck-slide sub,.mdeck-slide sup{font-size:max(20px,.75em)}
+.mdeck-slide li{margin:8px 0}
+.mdeck-slide ul,.mdeck-slide ol{padding-left:34px}
+.mdeck-slide li::marker{color:var(--hred);font-weight:800}
+.mdeck-slide table{font-size:max(20px,calc(24px*var(--k,1)));border-radius:10px;overflow:hidden}
+.mdeck-slide table.dense{font-size:max(20px,calc(22px*var(--k,1)))}
+.mdeck-slide th{background:var(--hnavy);color:#fff;font-weight:700;border-color:var(--hnavy)}
+.mdeck-slide tr:nth-child(even) td{background:#eef3fb}
+.mdeck-slide td,.mdeck-slide th{padding:9px 14px;vertical-align:middle;line-height:1.28}
 .mdeck-slide td .katex,.mdeck-slide th .katex{white-space:nowrap}
-.mdeck-slide td,.mdeck-slide th{vertical-align:middle}
-.mdeck-slide h3{font-size:1.12rem}
-.tblock{border-color:var(--hnavy)}.tblock .tblock-h{background:var(--hnavy)}
+.mdeck-slide h3{font-size:max(22px,calc(30px*var(--k,1)));color:var(--hnavy);border-left:6px solid var(--hred);padding-left:12px;margin:14px 0 8px}
+.mdeck-slide .callout{border-width:0 0 0 8px;border-style:solid;border-radius:10px;padding:12px 20px;margin:14px 0;box-shadow:0 2px 6px rgba(0,30,80,.10);font-size:max(20px,calc(26px*var(--k,1)));line-height:1.36}
+.mdeck-slide .callout .lbl{font-size:22px;letter-spacing:.04em;margin-bottom:4px}
+.mdeck-slide .callout.info{background:#e8f0fb;border-color:var(--hnavy)}.mdeck-slide .callout.info .lbl{color:var(--hnavy)}
+.mdeck-slide .callout.good{background:#e6f5ec;border-color:#1f9d55}.mdeck-slide .callout.good .lbl{color:#13763e}
+.mdeck-slide .callout.warn{background:#fff3dc;border-color:#e08a00}.mdeck-slide .callout.warn .lbl{color:#a85f00}
+.mdeck-slide .callout.bad,.mdeck-slide .callout.danger{background:#fde8ea;border-color:var(--hred)}.mdeck-slide .callout.bad .lbl,.mdeck-slide .callout.danger .lbl{color:var(--hred)}
+.mdeck-slide .kicker{font-size:22px;font-weight:800;color:var(--hred);text-transform:uppercase;letter-spacing:.05em}
+.mdeck-slide .pd-formula{border-color:var(--hnavy);background:#eef3fb}.mdeck-slide .pd-formula-label{font-size:22px;color:var(--hnavy)}.mdeck-slide .pd-formula-math{font-size:30px}
+.mdeck-slide .pd-legend{display:block;margin:6px 0}.mdeck-slide .pd-legend li{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0;font-size:max(20px,calc(26px*var(--k,1)))}
+.mdeck-slide figcaption{font-size:20px!important;line-height:1.25}
+.mdeck-slide .katex{font-size:1.05em}
+.tblock{border-color:var(--hnavy)}.tblock .tblock-h{background:var(--accent);color:#fff;font-weight:800;padding:8px 18px;font-size:26px}
 .tech-logo{top:6px;right:90px;height:56px}
 
 .tblock{border:1px solid var(--accent);border-radius:10px;overflow:hidden;margin:10px 0;background:var(--panel)}
-.tblock .tblock-h{background:var(--accent);color:#fff;font-weight:800;padding:7px 16px;font-size:.98rem}
+.tblock .tblock-h{background:var(--accent);color:#fff;font-weight:800;padding:8px 18px;font-size:26px}
 .tblock ol{margin:0;padding:10px 16px 10px 34px}
-.tblock li{margin:5px 0;line-height:1.45}
+.tblock li{margin:7px 0;line-height:1.36;font-size:max(20px,calc(26px*var(--k,1)))}
 </style>"""
 body = f"""<div class="hero"><div class="hust-logo-row"><img src="{rel_root}assets/images/hust_logo.png" alt="Logo Đại học Bách Khoa Hà Nội"></div>
 <div class="kicker">Bài tập lớn · Nhóm 1</div>

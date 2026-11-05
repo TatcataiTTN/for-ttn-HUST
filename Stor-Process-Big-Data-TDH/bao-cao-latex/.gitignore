@@ -1,0 +1,11 @@
+__pycache__/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+_minted/
+.ipynb_checkpoints/
+demo/data/kdd_cache/
+demo/data/sk/

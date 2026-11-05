@@ -1,0 +1,93 @@
+\chapter{Demo: cài đặt lại các phép toán của giáo trình và của ba bài báo}
+\label{chuong:demo}
+
+Mọi số trong chương do \texttt{demo/run\_all.py} sinh ra với hạt giống cố định (mã trong thư mục \texttt{demo/}; chạy lại bằng \texttt{bash build.sh}). Đây là mô phỏng thuật toán trên một máy (chia block, đặt bản sao, shuffle, chọn leader), không đo hiệu năng mạng hay đĩa của cụm Hadoop thật.
+Dữ liệu: \texttt{diabetes} ($442 \times 11$) và \texttt{breast\_cancer} ($569 \times 31$) của scikit-learn, đoạn văn mô tả hai bộ này (838 từ) cho WordCount, và \texttt{transactions.csv} tổng hợp (4\,000 giao dịch, khoá Zipf). Các luồng thật cỡ lớn nằm ở Chương~\ref{chuong:thi-nghiem}.
+
+\section{HDFS: chia block, đặt bản sao, mất một DataNode}
+Tệp 1\,000~MB, block 128~MB, 6 DataNode, nhân bản 3: có $\lceil 1000/128 \rceil = 8$ block (bảy block 128~MB và một block 104~MB), 24 bản sao; block $b$ đặt trên các DataNode $(b + r) \bmod 6$ (không xét rack). Khi DN2 hỏng, số bản sao mỗi node đổi từ $[4,5,5,4,3,3]$ thành $[5,5,0,5,5,4]$, tổng vẫn 24.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\begin{minipage}[t]{0.6\linewidth}\centering
+\input{generated/hdfs_placement}
+\captionof{table}{Vị trí bản sao trước và sau khi DN2 hỏng.}\label{tab:demo-hdfs}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\linewidth}\centering
+\input{generated/hdfs_events}
+\captionof{table}{Năm sự kiện tái nhân bản.}\label{tab:demo-hdfs-events}
+\end{minipage}
+\end{table}
+Không block nào mất: mỗi block còn hai bản, NameNode phát hiện thiếu và ra lệnh sao chép lại cho đủ ba (Chương~\ref{chuong:hdfs}).
+
+\section{MapReduce và YARN}
+WordCount trên 838 từ (410 từ phân biệt), 4 mapper, 3 reducer, đủ các pha map, Combiner, shuffle theo $\mathrm{hash}(k) \bmod R$, sắp xếp, reduce. Combiner giảm lưu lượng $36{,}8\%$ ($838 \to 530$ cặp); con số phụ thuộc dữ liệu vì Combiner chỉ gửi một cặp cho mỗi từ phân biệt trong mỗi split.
+Câu 7 (tổng doanh số theo khách hàng) và Câu 10 (số dư theo tài khoản) cùng một khuôn map $\to$ reduce cộng; kết quả khớp \texttt{pandas.groupby}. Khách C001 chiếm 1\,738 trong 4\,000 đơn ($43{,}5\%$) nên là khoá nóng. Cấp phát YARN theo max-min chia đều phần còn lại, yêu cầu nhỏ hơn mức chia thì nhận đúng yêu cầu.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\begin{minipage}[t]{0.34\linewidth}\centering
+\input{generated/wordcount_shuffle}
+\captionof{table}{Lưu lượng shuffle.}\label{tab:demo-combiner}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.34\linewidth}\centering
+\input{generated/q7_top}
+\captionof{table}{Câu 7: top khách hàng.}\label{tab:demo-q7}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.26\linewidth}\centering
+\input{generated/q10_sample}
+\captionof{table}{Câu 10: số dư.}\label{tab:demo-q10}
+\end{minipage}
+\end{table}
+\begin{table}[!htbp]
+\centering\scriptsize
+\begin{minipage}[t]{0.46\linewidth}\centering
+\input{generated/yarn_cases}
+\captionof{table}{Cấp phát max-min. Dòng 1: tổng 30, yêu cầu $(8,14,20)$; mức chia $30/3 = 10 > 8$ nên ứng dụng 1 nhận 8, còn $22/2 = 11 < 14$ nên hai ứng dụng sau nhận 11.}\label{tab:demo-yarn}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}\centering
+\input{generated/oozie_dag}
+\captionof{table}[DAG Oozie khi một nút lỗi]{DAG Oozie: nút lỗi làm hai nút phụ thuộc bị bỏ qua.}\label{tab:demo-oozie}
+\end{minipage}
+\end{table}
+
+\section{Sqoop, HBase, Kafka, ZooKeeper, Oozie}
+Kafka: producer ghi 10 bản ghi mỗi batch, consumer đọc 7, nên lag tăng 3 sau mỗi batch (Bảng~\ref{tab:demo-kafka}). ZooKeeper: leader là znode nhỏ nhất, lần lượt $B$, $A$, $C$ khi các leader chết (Bảng~\ref{tab:demo-zk}). Oozie: nút Hive lỗi làm hai nút phụ thuộc bị bỏ qua (Bảng~\ref{tab:demo-oozie}).
+\begin{table}[!htbp]
+\centering\scriptsize
+\begin{minipage}[t]{0.5\linewidth}\centering
+\input{generated/sqoop_split}
+\captionof{table}[Sqoop chia khoảng khoá]{Sqoop chia khoảng khoá: mapper 1 nhận 3\,423 dòng, mapper 4 chỉ 275; chia theo số dòng cho 1\,000 mỗi mapper.}\label{tab:demo-sqoop}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\centering
+\input{generated/hbase_hotspot}
+\captionof{table}[Hotspot HBase và salting]{750 lần ghi vào 4 region: khoá timestamp dồn vào một region; salt ($K=4$) chia đều $191/191/168/200$.}\label{tab:demo-hbase}
+\end{minipage}
+\end{table}
+\begin{table}[!htbp]
+\centering\scriptsize
+\begin{minipage}[t]{0.46\linewidth}\centering
+\input{generated/kafka_lag}
+\captionof{table}[Lag của consumer group]{Lag consumer group: producer ghi 10 bản ghi mỗi batch, consumer đọc 7, lag tăng 3 mỗi batch.}\label{tab:demo-kafka}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}\centering
+\input{generated/zk_election}
+\captionof{table}[Bầu leader ZooKeeper]{Bầu leader: znode nhỏ nhất thắng, $B \to A \to C$.}\label{tab:demo-zk}
+\end{minipage}
+\end{table}
+
+\section{Chọn ngưỡng chia: kiểm chứng với vét cạn}
+Hình~\ref{fig:demo-diabetes} cho thấy hai ví dụ dưới đây.
+\paragraph{Hồi quy (\texttt{diabetes}, \texttt{bmi}).} Rời rạc về $N = 64$ giá trị (55 phân biệt), bộ nhớ chính xác $3 \times 55 = 165$ ô, cho cùng ngưỡng với vét cạn $O(Nm)$. Ngưỡng $j = 23$ cho $L = 0{,}04162$ so với $0{,}05755$ khi không chia, giảm $27{,}7\%$.
+\paragraph{Phân loại (\texttt{breast\_cancer}, \texttt{mean radius}, $m = 569$).} Tỉ lệ phân loại sai và Gini cùng chọn $j = 37$ ($\Lmis = 0{,}1125$, $\Lgini = 0{,}1987$); sai lệch lớn nhất $|\Lgini - 2\Lmse| = 1{,}67 \times 10^{-16}$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{split_demo.pdf}
+\caption[Chọn ngưỡng trên diabetes (trái, giữa) và breast cancer (phải)]{Chọn ngưỡng. Trái: dữ liệu \texttt{diabetes} và ngưỡng tốt nhất (vạch đỏ). Giữa: $\Lmse(j)$ trên \texttt{bmi}, cực tiểu tại $j = 23$. Phải: $\Lmis(j)$ và $\Lgini(j)$ trên \texttt{mean radius}.}
+\label{fig:demo-diabetes}
+\end{figure}
+
+\paragraph{Cận dưới Index.} Với $n = 4$, $B = 4$, $T = 1\,600$, $m = 3\,216$, $i = 2$: nếu $z_i = 1$ thì $j^-$ thắng ($0{,}00124 < 0{,}00248$), đổi $z_2 = 0$ thì $j^+$ thắng; thuật toán chỉ phân biệt được nếu giữ đủ thông tin về bit $z_i$. Số khớp phép tính tay ở Chương~\ref{chuong:chon-nguong}.
+
+\paragraph{Hạn chế.} Mô phỏng một máy; bản sao HDFS đặt theo vòng, không xét rack (rack awareness); dữ liệu giao dịch là tổng hợp (Zipf); thuật toán một lượt do nhóm tự cài đặt với tham số do nhóm chọn.

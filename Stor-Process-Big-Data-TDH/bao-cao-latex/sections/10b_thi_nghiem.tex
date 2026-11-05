@@ -1,0 +1,182 @@
+\chapter{Thí nghiệm mở rộng trên dữ liệu thật}
+\label{chuong:thi-nghiem}
+
+Chương này đo các thuật toán ở Chương~\ref{chuong:chon-nguong} trên sáu luồng dữ liệu thật, kiểm ba mục tiêu M1 đến M3 của mục~\ref{muc:muc-tieu}, rồi chạy thêm vài mô phỏng Hadoop trên văn bản thật. Mã nằm ở \texttt{demo/experiments.py} (chạy khoảng ba phút, cấu hình máy ở Phụ lục A); mỗi cấu hình lặp 10 lần với hạt giống khác nhau, riêng Count-Min lặp 5 lần.
+Đồ thị vẽ đúng khổ in; giá trị bằng 0 trên trục log được vẽ ở $10^{-5}$.
+
+\section{Sáu luồng dữ liệu thật}
+
+Sáu luồng là sáu bài toán ứng dụng: phát hiện tấn công mạng (KDD99), phân loại lớp phủ rừng (Covertype, hai thuộc tính), dự báo giá điện (Electricity), dự đoán chuyến bay trễ (Airlines) và dự đoán giá nhà (California Housing); 20 Newsgroups dùng cho phân loại và đếm từ văn bản. Dữ liệu tải qua scikit-learn và OpenML (nguồn, dung lượng và giấy phép ở Bảng~\ref{tab:du-lieu}). KDD Cup 99 là bản 10\% (494\,021 bản ghi) của bộ gốc cỡ 4,9 triệu bản ghi, nên kết quả ở KDD99 chưa chắc giữ nguyên với bản đầy đủ.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/exp_streams}}
+\caption[Sáu luồng thật, tải qua scikit-learn và OpenML]{Sáu luồng thật. $D$: số giá trị khác nhau của thuộc tính chia; $N$: miền giá trị. \emph{Giảm lỗi}: một phép chia tối ưu cải thiện bao nhiêu so với không chia. Thứ tự bản ghi giữ nguyên như nguồn.}
+\label{tab:exp-streams}
+\end{table}
+
+Năm luồng đầu có nhãn nhị phân (tấn công, loại rừng, giá điện tăng, chuyến bay trễ), California Housing là hồi quy. Chúng khác nhau đúng ở những điểm làm thuật toán thắng hoặc thua: miền giá trị rất rộng (KDD99, $2^{30}$) hoặc hẹp (Airlines, $2^{11}$), nhiều giá trị khác nhau (California: 12\,928 trên 20\,640 bản ghi),
+và mức lợi ích của phép chia từ gần như không có ($1{,}7\%$) đến rất rõ ($31\%$). Hình~\ref{fig:e02} vẽ hàm lỗi theo ngưỡng; Covertype điểm cháy gần như phẳng nên là ca khó.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e02_loss_curves.pdf}
+\caption[Hàm lỗi theo ngưỡng, chia cho lỗi khi không chia]{Hàm lỗi theo ngưỡng, chia cho lỗi khi không chia; chấm đỏ là ngưỡng tối ưu.}
+\label{fig:e02}
+\end{figure}
+
+\section{Ba hàm lỗi cho ba ngưỡng khác nhau}
+
+Trên ba luồng phân loại, Gini và MSE luôn chọn cùng ngưỡng (sai lệch lớn nhất $2{,}2 \times 10^{-16}$, tức sai số làm tròn). Tỉ lệ phân loại sai chọn ngưỡng \emph{khác}: trên KDD99 là \texttt{src\_bytes} $\le 1032$ thay vì $519$, trên Electricity là $4868$ thay vì $2821$.
+Lý do: tỉ lệ sai chỉ đếm điểm bị nhầm nên chấp nhận một nhóm còn lẫn lộn miễn là lớp đa số đúng; Gini phạt cả sự lẫn lộn đó. Việc quy Gini về hồi quy vì vậy hữu ích, nhưng tỉ lệ sai vẫn cần thuật toán riêng.
+
+\section{So sánh các thuật toán}
+
+Sáu cách làm được đo cùng một thước: \emph{phần lợi ích bị mất} ($0$ là ngưỡng tối ưu, $1$ là không hơn gì không chia).
+\begin{itemize}
+  \item \textbf{Chính xác một lượt}: một bộ đếm cho mỗi giá trị khác nhau.
+  \item \textbf{Hai lượt}: lấy mẫu chọn ứng viên rồi đếm chính xác (Thuật toán~\ref{alg:2}).
+  \item \textbf{Chỉ dùng mẫu}: chọn ngưỡng tốt nhất \emph{trên mẫu}, không đếm lại cả luồng.
+  \item \textbf{Histogram rộng bằng nhau} và \textbf{histogram phân vị}: chia miền thành $B$ ngăn rồi đếm chính xác theo ngăn; cách thứ hai theo kiểu XGBoost [20].
+  \item \textbf{Một lượt dùng Count-Min}: reservoir cộng ba sketch (bài [8]).
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e04_frontier.pdf}
+\caption[Phần lợi ích bị mất theo bộ nhớ (đường: trung vị, vùng tô: min-max qua các lần chạy)]{Phần lợi ích bị mất theo bộ nhớ (đường: trung vị; vùng tô: min-max qua các lần chạy; nét đứt đứng: bộ nhớ của bộ đếm chính xác; nét chấm ngang: ngưỡng $1\%$). Càng gần góc dưới bên trái càng tốt.}
+\label{fig:e04}
+\end{figure}
+
+Bảng~\ref{tab:exp-memory} đọc từ Hình~\ref{fig:e04}: mỗi ô là số ô nhớ \emph{nhỏ nhất trong dải đã thử} mà \textbf{trung vị của 10 lần chạy} mất không quá $1\%$ lợi ích.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/exp_memory_target}}
+\caption[Số ô nhớ nhỏ nhất để mất không quá $1\%$ lợi ích]{Số ô nhớ nhỏ nhất để trung vị 10 lần chạy mất không quá $1\%$ lợi ích. Hist. đều: histogram rộng bằng nhau; Hist. phân vị: histogram phân vị; 1 lượt CM: reservoir cộng Count-Min.}
+\label{tab:exp-memory}
+\end{table}
+
+\paragraph{Đọc kết quả.}
+\begin{enumerate}
+  \item \textbf{Hai lượt rẻ nhất} khi được đọc luồng hai lần: 39 ô trên KDD99 (bộ đếm chính xác cần 9\,900) và 143 đến 1\,317 ô ở các luồng còn lại, nhỏ hơn bộ đếm chính xác từ 10 lần (Airlines) đến hơn 250 lần (KDD99).
+  \item \textbf{Chỉ dùng mẫu thì không đủ}: cần 1\,000 đến 2\,000 ô và ba luồng không đạt. Lượt đếm thứ hai là phần đáng giá, vì mẫu chỉ cần chỉ \emph{vị trí} đáng thử chứ không cần ước lượng \emph{giá trị} lỗi.
+  \item \textbf{Histogram rộng bằng nhau thắng ở miền hẹp, sụp đổ ở miền rộng}: trên Covertype và Airlines nó chỉ cần 27 đến 195 ô, nhưng trên KDD99 nó không bao giờ đạt vì gần mọi ngăn rơi vào khoảng $10^8$ đến $10^9$ không có dữ liệu.
+  \item \textbf{Histogram phân vị an toàn ở năm luồng} (371 đến 1\,475 ô), \textbf{riêng KDD99 cần 10\,523 ô}, nhiều hơn cả bộ đếm chính xác (9\,900 ô). Nguyên nhân nằm ở dữ liệu: ba giá trị (1032, 0 và 520) chiếm $80{,}2\%$ bản ghi nên các phân vị trùng nhau, với $B = 512$ chỉ còn khoảng 92 biên khác nhau trong 511 biên yêu cầu, và phần lớn bộ nhớ là mẫu $20B = 10\,240$ điểm dùng để tìm phân vị.
+  \item \textbf{Count-Min một lượt tốn nhất}: đắt hơn bộ đếm chính xác ở bốn luồng (Airlines: 148\,480 ô, gấp 44 lần), không đạt ở Covertype điểm cháy, và chỉ rẻ hơn ở KDD99 (5\,968 so với 9\,900).
+\end{enumerate}
+Nếu đọc được hai lần thì dùng hai lượt; nếu chỉ đọc được một lần và có nhiều giá trị khác nhau thì mới cần sketch.
+
+\section{Kiểm ba mục tiêu M1, M2, M3}
+
+\paragraph{M1.} Bảng~\ref{tab:exp-m1} đặt bộ nhớ của hai lượt cạnh bộ đếm chính xác. Theo tiêu chí trung vị của mục~\ref{muc:muc-tieu}, M1 \textbf{đạt ở bốn trong sáu luồng}; hai luồng không đạt là Covertype điểm cháy ($1\,317/17\,481 = 7{,}5\%$) và Airlines ($325/3\,393 = 9{,}6\%$), nơi $D$ nhỏ hoặc phép chia cho ít lợi ích nên mẫu phải dày hơn.
+Tiêu chí trung vị che lần chạy xấu: ở KDD99, hai lượt với 39 ô có lần chạy xấu nhất mất $30{,}6\%$ vì mẫu chỉ 10 điểm. Nếu đòi cả 10 lần chạy đều mất không quá $1\%$, cột ``cả 10 lần'' cho thấy M1 chỉ đạt ở hai luồng (KDD99 và California).
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/exp_m1}}
+\caption[Mục tiêu M1: bộ nhớ của hai lượt so với bộ đếm chính xác]{Mục tiêu M1: số ô nhớ của hai lượt so với bộ đếm chính xác, theo trung vị và theo cả 10 lần chạy (mất không quá $1\%$ lợi ích); cột M1 đánh giá theo trung vị với ngưỡng bộ nhớ $5\%$.}
+\label{tab:exp-m1}
+\end{table}
+
+\paragraph{M2.} Với mỗi luồng, nhóm tính hàm lỗi bằng vét cạn (dựng từng nhóm trái và phải rồi tính trực tiếp trung bình và độ lệch, không dùng tổng tiền tố) rồi so với bộ đếm chính xác: cả sáu luồng cho cùng ngưỡng và cùng giá trị lỗi (sai khác dưới $10^{-9}$). M2 \textbf{đạt}.
+
+\paragraph{M3.} Sai số truy vấn khoảng lớn nhất của Count-Min nằm dưới cận $W\log_2 N/w$ ở mọi chiều rộng đã thử, trên KDD99 ($N = 2^{30}$) và California ($N = 2^{18}$), từ $w = 16$ đến $2\,048$ (Hình~\ref{fig:e11}); cận chỉ có ý nghĩa khi nhỏ hơn $1$, tức từ $w = 32$. Ví dụ ở $w = 128$ sai số lớn nhất là $0{,}7\%$ (KDD99) và $10{,}1\%$ (California) so với cận $23{,}4\%$ và $14{,}1\%$. M3 \textbf{đạt}.
+
+\section{Vì sao dùng reservoir: thứ tự luồng và trôi khái niệm}
+
+Reservoir giữ mỗi phần tử với xác suất $k/n$ như nhau dù luồng dài bao nhiêu (kiểm lại bằng 20\,000 lần chạy: độ lệch lớn nhất so với $0{,}10$ chỉ $0{,}0054$, đúng mức nhiễu ngẫu nhiên), và sai số ước lượng giảm đúng theo $1/\sqrt{k}$.
+Các luồng giữ thứ tự gốc. Hình~\ref{fig:e09} cho thấy ở năm trong sáu luồng, 200 bản ghi đầu tình cờ đủ tốt, nhưng ở Airlines nó mất tới $81\%$ lợi ích vì các chuyến bay đầu tệp không đại diện cả ngày; reservoir mất không quá $0{,}4\%$ ở cả sáu luồng.
+Lấy đầu luồng vì vậy chỉ là may rủi, và reservoir là lý do các bài báo không cần giả định dữ liệu i.i.d.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{e09_order_robust.pdf}
+\caption[Lấy 200 bản ghi đầu luồng so với reservoir 200 điểm]{Lấy 200 bản ghi đầu luồng so với reservoir 200 điểm: thanh cam là phần lợi ích bị mất khi chỉ nhìn đầu luồng, thanh xanh là reservoir (trung bình 10 lần).}
+\label{fig:e09}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e10_drift.pdf}
+\caption[Chia luồng thành 20 cửa sổ thời gian]{Chia luồng thành 20 cửa sổ thời gian. Hàng trên: ngưỡng tối ưu trong từng cửa sổ so với ngưỡng tối ưu toàn luồng (đường đỏ). Hàng dưới: lợi ích bị mất khi dùng ngưỡng toàn luồng.}
+\label{fig:e10}
+\end{figure}
+
+\paragraph{Trôi khái niệm} (vấn đề quen thuộc của cây quyết định trên luồng [11]). Hình~\ref{fig:e10} cho thấy ngưỡng tối ưu \emph{thay đổi theo thời gian}: trên Electricity nó dao động từ khoảng $2\,400$ đến $5\,900$ giữa các cửa sổ, và ngưỡng toàn luồng làm mất trung bình $26\%$ lợi ích trong từng cửa sổ ($40\%$ ở Covertype độ cao, $3\%$ ở Airlines).
+Các thuật toán của bài báo cho ngưỡng tốt nhất \emph{trên cả luồng}; muốn cây thích nghi với dữ liệu mới thì phải chạy trên cửa sổ trượt, một bài toán các bài báo chưa xử lý.
+
+\section{Count-Min: vì sao sketch tốn bộ nhớ}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e11_countmin_error.pdf}
+\caption[Sai số tương đối của 3\,000 truy vấn khoảng ngẫu nhiên theo chiều rộng sketch]{Sai số tương đối của 3\,000 truy vấn khoảng ngẫu nhiên theo chiều rộng sketch $w$ (4 hàng băm). Nét đứt: $W/w$; nét chấm: $W \log_2 N / w$.}
+\label{fig:e11}
+\end{figure}
+
+Count-Min không bao giờ ước lượng thấp hơn thật (đã kiểm trên 48\,000 truy vấn). Nhưng sai số của một \emph{khoảng} lớn hơn sai số một \emph{điểm} cỡ $\log N$ lần, vì một khoảng ghép từ tới $2\log_2 N$ khối và mỗi khối cộng thêm nhiễu.
+Với California ($N = 2^{18}$, $w = 128$) sai số trung bình là $5{,}6\%$ tổng khối lượng, lớn nhất $10{,}1\%$: dưới ngưỡng $W\log N/w = 14{,}1\%$ nhưng gấp 7 lần $W/w$. Muốn khoảng sai số $W/k$ thì chiều rộng phải cỡ $k \log N$; thừa số $\log$ ẩn trong $\tO$ chính là lý do Bảng~\ref{tab:exp-memory} cho Count-Min con số lớn.
+
+\section{MPC: thêm máy thì đổi gì}
+
+Mô phỏng MPC thực hiện bốn bước của mục~\ref{muc:mpc} (sắp xếp phân tán, gửi mẫu, phát ứng viên, đếm và gộp); mỗi bước là một vòng đồng bộ nên số vòng là $4$ bất kể số máy.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e12_mpc_scaling.pdf}
+\caption[MPC khi số máy tăng từ 10 đến 3\,000]{MPC khi số máy tăng từ 10 đến 3\,000 (giá trị 0 ở ô trái vẽ ở $10^{-5}$). Trái: phần lợi ích bị mất; giữa: tin nhắn lớn nhất một máy gửi về trung tâm (số đoạn); phải: bộ nhớ lớn nhất của một máy (bản ghi và đoạn).}
+\label{fig:e12}
+\end{figure}
+
+Hình~\ref{fig:e12} cho thấy chất lượng ngưỡng \emph{không đổi theo số máy} (phần lợi ích bị mất cố định ở $0$, $0{,}03\%$ và $0{,}02\%$ trên ba luồng), vì mẫu và ứng viên chỉ phụ thuộc tổng số bản ghi. Đổi lại, bộ nhớ một máy giảm từ $51\,276$ xuống $186$ (KDD99, 10 so với 3\,000 máy) và tin nhắn lớn nhất giảm từ 420 xuống 16 đoạn.
+Công thức đánh đổi $\lceil 1/\beta \rceil$ vòng của Định lý 1 (mục 3) áp dụng cho thuật toán sai số nhân, khác thuật toán bốn bước ở trên. Với $m = 581\,012$: $\beta = 1/2$ cần khoảng 762 máy, mỗi máy giữ 762 bản ghi, trong 2 vòng; $\beta = 1/4$ cần khoảng 21\,000 máy, mỗi máy giữ 28 bản ghi, nhưng 4 vòng.
+Kết quả khớp lý thuyết: bộ nhớ một máy giảm gần tỉ lệ nghịch với số máy; chi phí thật nằm ở số máy và băng thông shuffle cho bước sắp xếp, điều mô phỏng này không đo.
+
+\section{Cận dưới Index kiểm lại trên số liệu}
+
+Với dựng Index, chênh lỗi giữa hai ngưỡng giảm đúng theo $1/n$ ($2{,}5\times 10^{-3}$ ở $n = 2$ xuống $7{,}7\times 10^{-5}$ ở $n = 64$), nên cận dưới có dạng $\Omega(1/\varepsilon)$: tích $n \times$ chênh lỗi gần như hằng ($4{,}96 \times 10^{-3}$ ở $n = 2$, $4{,}93 \times 10^{-3}$ ở $n = 64$). Muốn phân biệt hai ngưỡng khi sai số cho phép là $\varepsilon$ thì phải nhớ được cỡ $1/\varepsilon$ bit.
+
+\section{Các mô phỏng Hadoop trên văn bản thật}
+
+Bộ 20 Newsgroups (11\,314 bài đăng, $2{,}3$ triệu từ, 72\,942 từ khác nhau; tải với tham số bỏ phần đầu, chân và trích dẫn nên không có địa chỉ email) thay cho đoạn văn 838 từ ở Chương~\ref{chuong:demo}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e16_wordcount_real.pdf}
+\caption[Tần suất từ, lưu lượng shuffle và lệch tải reducer trên 20 Newsgroups]{Trái: tần suất từ theo hạng, gần đường Zipf với $s \approx 1{,}01$; từ ``the'' chiếm $4{,}6\%$ tổng số. Giữa: Combiner giảm cặp qua mạng xuống $5{,}9\%$ (4 mapper) đến $25{,}8\%$ (256 mapper). Phải: lệch tải reducer (16 mapper khi có Combiner).}
+\label{fig:e16}
+\end{figure}
+
+\paragraph{Combiner và lệch tải.} Theo Hình~\ref{fig:e16}, với 4 mapper Combiner chỉ để $5{,}9\%$ cặp đi qua mạng; ngay ở 256 mapper vẫn giảm hơn 74\%. Không có Combiner, từ ``the'' đẩy tải reducer nặng nhất lên $3{,}4$ lần trung bình ở 32 reducer và $12{,}2$ lần ở 256 reducer; có Combiner (16 mapper) tải gần đều ($1{,}08$ và $1{,}22$).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{e17_18_skew_hdfs.pdf}
+\caption[Trái: lệch tải reducer theo hệ số Zipf. Phải: tỉ lệ block mất khi DataNode hỏng]{Trái: lệch tải reducer theo hệ số Zipf của khoá (1 triệu bản ghi, 32 reducer); ngôi sao là 20 Newsgroups. Phải: tỉ lệ block mất hẳn khi một phần DataNode hỏng cùng lúc (200 node, 20\,000 block, nhân bản $r$); đường là công thức, chấm là mô phỏng.}
+\label{fig:e17}
+\end{figure}
+
+\paragraph{Dữ liệu lệch và HDFS.} Theo Hình~\ref{fig:e17}, khi khoá càng lệch ($s$ từ $0{,}5$ đến $2$), tải reducer nặng nhất tăng từ $1{,}06$ lên $19{,}5$ lần nếu không xử lý; Combiner giữ dưới $1{,}1$, salting $K = 8$ giảm xuống $2{,}6$. Combiner mạnh hơn nhưng chỉ dùng được với phép toán có tính kết hợp (tổng, đếm, max).
+Khi $16\%$ DataNode hỏng cùng lúc, nhân bản 1 lần mất $15{,}9\%$ block, nhân bản 2 lần mất $2{,}45\%$, nhân bản 3 lần mất $0{,}37\%$; mô phỏng khớp công thức tổ hợp trong khoảng $3\%$. Giả định đặt bản sao ngẫu nhiên và độc lập không đúng ở HDFS thật (hỏng cả rack mất nhiều bản cùng lúc), nên đây là cận lạc quan.
+
+\paragraph{Chạy thật trên Hadoop.} Để kiểm mô phỏng bằng số đo thật, nhóm chạy WordCount bằng Hadoop Streaming (mapper và reducer viết bằng awk) trên Hadoop 3.3.6 một node (HDFS và YARN, ảnh Docker \texttt{apache/hadoop}, mã ở \texttt{hadoop\_real/}). Dữ liệu là 20 Newsgroups tách thành 16 tệp (16 mapper) và 4 tệp (4 mapper), mỗi cấu hình chạy 3 lần (Bảng~\ref{tab:hadoop-real}).
+Với 16 mapper, Combiner đổi số cặp tới reducer từ 2\,102\,451 xuống 462\,144 ($22{,}0\%$) và lượng shuffle từ 21,64 MB xuống 6,49 MB. Con số 462\,144 khớp số từ khác nhau trong từng tệp đầu vào đếm trực tiếp (462\,613) trong $0{,}1\%$, nên cách mô phỏng đúng; mô phỏng ở Hình~\ref{fig:e16} cho $10{,}5\%$ chỉ vì tách từ khác (chữ thường, chỉ chữ cái). Ít mapper thì Combiner gộp nhiều hơn ($15{,}1\%$ với 4 mapper), cùng xu hướng với mô phỏng.
+Thời gian không giảm: Combiner chỉ cắt dữ liệu qua mạng, một node không có mạng thật và combiner bằng awk thêm việc cho CPU. Số đo này nói về lượng shuffle, chưa nói về tốc độ trên cụm nhiều máy.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/hadoop_real}}
+\caption[WordCount chạy thật trên Hadoop 3.3.6 một node]{WordCount chạy thật trên Hadoop 3.3.6 một node (20 Newsgroups, Hadoop Streaming, 3 lần mỗi cấu hình). Map ra: số cặp $(\text{từ}, 1)$ do mapper sinh; Reduce nhận: số cặp tới reducer; thời gian: nhỏ nhất đến lớn nhất của 3 lần.}
+\label{tab:hadoop-real}
+\end{table}
+
+\section{Tóm tắt và hạn chế}
+
+Hai lượt tiết kiệm bộ nhớ nhất khi đọc được hai lần (10 đến hơn 250 lần theo trung vị; M1 đạt ở bốn luồng). Count-Min một lượt đắt hơn ở bốn luồng nhưng là lựa chọn duy nhất khi chỉ đọc một lần. Histogram rộng bằng nhau vô dụng khi miền rộng; histogram phân vị tốn bộ nhớ khi vài giá trị chiếm phần lớn bản ghi. Reservoir mất không quá $0{,}4\%$ lợi ích ở cả sáu luồng, còn lấy đầu luồng có thể mất $81\%$. Ngưỡng tối ưu trôi theo thời gian, và MPC giữ chất lượng khi tăng máy.
+
+\textbf{Hạn chế}: cả sáu luồng có $D$ nhỏ so với bộ nhớ một máy thông thường nên chưa thử được vùng bài báo nhắm tới ($D$ hàng trăm triệu); tham số Count-Min (độ sâu 4, $k = w$, hệ số làm trơn $10^{-3}m$) do nhóm chọn và chưa quét độ nhạy; mọi thời gian đo trên một máy, kể cả lần chạy Hadoop thật, không phải trên cụm nhiều máy; bộ đếm chính xác và hai lượt cùng dùng tiêu chí trung vị nên che lần chạy xấu (mục~12.4).

@@ -1,0 +1,142 @@
+% Biên dịch bằng XeLaTeX với -shell-escape (xem build.sh). Cấu trúc và macro theo mẫu vn/main.tex.
+\documentclass[12pt,a4paper]{extreport}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[vietnamese]{babel}
+\usepackage[left=2.7cm,right=2.2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\usepackage{graphicx}
+\graphicspath{{figures/}{figures/papers/}{figures/demo/}}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{placeins}
+\usepackage{tocloft}
+\setlength{\cftbeforechapskip}{2pt}\setlength{\cftbeforesecskip}{0pt}\setlength{\cftbeforefigskip}{0pt}\setlength{\cftbeforetabskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\renewcommand{\cftchapfont}{\bfseries\footnotesize}\renewcommand{\cftsecfont}{\footnotesize}\renewcommand{\cftfigfont}{\footnotesize}\renewcommand{\cfttabfont}{\footnotesize}
+\renewcommand{\cftsecpagefont}{\footnotesize}\renewcommand{\cftfigpagefont}{\footnotesize}\renewcommand{\cfttabpagefont}{\footnotesize}\renewcommand{\cftchappagefont}{\bfseries\footnotesize}
+\floatplacement{figure}{!htbp}\floatplacement{table}{!htbp}
+\usepackage{multirow}
+\usepackage[ruled,vlined,linesnumbered,noend]{algorithm2e}
+\SetAlCapFnt{\small}\SetAlCapNameFnt{\small}\SetAlFnt{\small}
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh sách thuật toán}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\definecolor{hustred}{HTML}{CE1628}
+\definecolor{hustnavy}{HTML}{003366}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{takeaway}[1][]{colback=blue!4,colframe=hustnavy,title=#1,
+  fonttitle=\bfseries,breakable,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{caveat}[1][]{colback=orange!5,colframe=orange!55!black,title=#1,
+  fonttitle=\bfseries,breakable,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% minted (Pygments) thay cho listings vì listings làm sai lệch dấu tiếng Việt khi dùng XeLaTeX + fontspec.
+\definecolor{codebg}{RGB}{247,247,247}
+\usepackage{minted}
+\setminted{fontsize=\footnotesize,breaklines=true,breakautoindent=false,linenos=true,numbersep=6pt,
+  frame=single,framesep=3pt,bgcolor=codebg,tabsize=4}
+\newfloat{listing}{htbp}{lol}[chapter]
+\floatname{listing}{Đoạn mã}
+
+\setmonofont{NotoSansMono-Regular}[
+  Path=/usr/local/texlive/2025/texmf-dist/fonts/truetype/google/noto/,
+  Extension=.ttf,UprightFont=*,ItalicFont=*,BoldFont=*,Scale=0.88]
+
+% Hình trích từ bài báo: luôn ghi nguồn trong chú thích.
+\newcommand{\paperfig}[5][0.9]{%
+  \begin{figure}[H]\centering
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption[#5]{#3}\label{#4}
+  \end{figure}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+% URL kho mã công khai (nhánh master của kho for-ttn-HUST).
+\newcommand{\repourl}{\url{https://github.com/TatcataiTTN/for-ttn-HUST/tree/master/Stor-Process-Big-Data-TDH/bao-cao-latex}}
+\newcommand{\tO}{\tilde{O}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\Lmse}{L_{\mathrm{MSE}}}
+\newcommand{\Lmis}{L_{\mathrm{mis}}}
+\newcommand{\Lgini}{L_{\mathrm{Gini}}}
+\sloppy
+\let\oldchapter\chapter
+\renewcommand{\chapter}{\FloatBarrier\oldchapter}
+
+\begin{document}
+
+% ===== BÌA =====
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    \normalsize{\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\
+    \normalsize{\textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\[0.3cm]
+    \vspace{0.2cm}
+    \includegraphics[width=2.5cm]{hust_logo.png}
+    \vspace{0.3cm}
+
+    \Large{\textbf{BÁO CÁO BÀI TẬP LỚN}}\\[0.15cm]
+    \Large{\textbf{MÔN LƯU TRỮ VÀ XỬ LÝ DỮ LIỆU LỚN (IT4931)}}\\[1.0cm]
+
+    \LARGE{\textbf{HỆ SINH THÁI HADOOP}}\\[0.2cm]
+    \Large{\textbf{và liên hệ ba bài báo của giảng viên về chọn ngưỡng chia}}\\[0.1cm]
+    \Large{\textbf{cây quyết định trên luồng dữ liệu và cụm song song}}\\[0.3cm]
+    \large{Chương 2 giáo trình, mã nguồn và demo}\\[1.2cm]
+
+    \begin{flushleft}
+    \small
+    \hspace{1.5cm}\begin{tabular}{@{}ll@{}}
+    \textbf{Nhóm thực hiện:} & Nhóm 1 \\[0.15cm]
+    \textbf{Thành viên:} & Trương Tuấn Nghĩa (20251196M) \\
+                         & Nguyễn Vũ Việt Hoàng (20252091M) \\
+                         & Nguyễn Thế Hoàng (20251228M) \\[0.3cm]
+    \textbf{Giảng viên:} & Tạ Duy Hoàng \\[0.15cm]
+    \end{tabular}
+    \end{flushleft}
+
+    \vfill
+    \large{\textbf{Hà Nội, tháng 10 năm 2026}}
+\end{center}
+\end{titlepage}
+
+\begin{abstract}
+\noindent Báo cáo gồm hai phần. Phần I trình bày Chương 2 giáo trình \textit{Lưu trữ và Xử lý Dữ liệu Lớn} (tr.23--38): Hadoop, HDFS, MapReduce, YARN, Hive, Pig, HBase, Sqoop,
+Kafka, Oozie, ZooKeeper, nguồn gốc và ứng dụng thực tế của từng công nghệ, và lời giải mười câu ôn tập. Phần II giải thích ba bài báo của giảng viên về chọn ngưỡng chia cây quyết định trên luồng dữ liệu
+và trên cụm song song (mô hình MPC trừu tượng hoá MapReduce), rồi kiểm lại trên sáu luồng dữ liệu thật cỡ 20 nghìn đến 581 nghìn bản ghi. Kết quả chính: thuật toán hai lượt cần ít bộ nhớ hơn bộ đếm chính xác từ 10 đến hơn 250 lần
+để mất không quá 1\% lợi ích của phép chia; Count-Min một lượt tốn bộ nhớ hơn ở bốn luồng; mục tiêu M1 đạt ở bốn trong sáu luồng. Một lần chạy WordCount thật trên Hadoop 3.3.6 cho thấy Combiner giảm số cặp tới reducer còn $22{,}0\%$.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+{\setstretch{1.0}\tableofcontents\listoffigures\listoftables}
+
+\input{sections/01_gioi_thieu}
+\input{sections/02_tong_quan_hadoop}
+\input{sections/03_hdfs}
+\input{sections/04_mapreduce_yarn}
+\input{sections/05_hive_pig}
+\input{sections/06_hbase_sqoop}
+\input{sections/07_kafka_oozie_zookeeper}
+\input{sections/08_lo_trinh_cong_nghe}
+\input{sections/11_cau_hoi_on_tap}
+\input{sections/09_chon_nguong_streaming_mpc}
+\input{sections/10_demo}
+\input{sections/10b_thi_nghiem}
+\input{sections/12_ket_luan}
+\input{sections/97_tai_lieu_tham_khao}
+\input{sections/96_phu_luc_tai_lap}
+
+\end{document}
