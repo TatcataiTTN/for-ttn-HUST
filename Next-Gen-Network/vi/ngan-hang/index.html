@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(){try{var t=localStorage.getItem('ngn-theme');if(t&&t!=='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>Ngân hàng câu hỏi · Starlink</title>
+<link rel="stylesheet" href="../../_shared/common.css"><link rel="stylesheet" href="../../_shared/deck.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script>window.KATEX_DELIMS=[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}];window.KATEX_MACROS={};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:window.KATEX_DELIMS,macros:window.KATEX_MACROS,throwOnError:false});"></script></head><body>
+<div class="topbar">
+  <a class="brand" href="../index.html"><img src="../../assets/images/hust_logo.png" alt="HUST"><span>Mạng thế hệ sau<small>Starlink từ nguyên lý gốc</small></span></a>
+  <nav><a href="../index.html#modules">Module</a><a href="../ngan-hang/index.html">Ngân hàng câu hỏi</a><a href="../thuat-ngu/index.html">Thuật ngữ</a><a href="../modules/99-tai-lieu-tham-khao/index.html">Tài liệu tham khảo</a></nav>
+  <details class="switcher"><summary>🎨 Giao diện</summary><div class="menu"><button data-theme-set="light">☀️ Sáng</button><button data-theme-set="dark">🌙 Tối</button>
+  <button data-font-set="Georgia, serif">Font có chân</button><button data-font-set="">Font mặc định</button></div></details></div>
+<div class="wrap"><div class="hero"><div class="kicker">Luyện tập</div><h1>Ngân hàng câu hỏi</h1><p>104 câu trắc nghiệm của cả 13 module. Chọn đáp án để chấm ngay, đọc giải thích, làm lại câu sai. Đáp án đúng đã được xáo vị trí khi dựng và kiểm lệch vị trí, lệch độ dài (build/audit_bank.py).</p></div><div id="bank"></div></div>
+<footer><div class="wrap">Đề tài 7 của học phần Mạng thế hệ sau (HUST, cô Trương Thị Diệu Linh): giải pháp kỹ thuật của hệ thống Starlink.<br>
+Tài liệu học do công cụ AI soạn, <b>không phải bài nộp</b>. Máy đã đối chiếu số và số trang trích dẫn với sổ cái nguồn; máy không kiểm được lập luận. Hãy tự mở nguồn trước khi dùng làm căn cứ.</div></footer>
+<button class="fab" data-open-info title="Về trang này">ℹ️</button>
+<div id="info-modal" hidden><div class="box"><button class="close">✕</button><h3>Về trang này</h3>
+<p>Hệ thống tự học mở về <b>Starlink</b>, đi từ câu hỏi gốc “làm sao đưa Internet tới nơi không có cáp?” tới đủ năm ý của đề: vệ tinh và thông số, liên kết giữa vệ tinh, vệ tinh với mặt đất, thiết bị mặt đất, chất lượng và hạn chế.</p>
+<p>Mọi tính toán chạy trong trình duyệt, không backend; tiến độ quiz lưu trong trình duyệt của bạn. Số nào cũng ghi rõ là <b>công bố</b>, <b>đo</b> hay <b>tự tính</b>.</p></div></div>
+<script src="../../_shared/theme.js"></script><script src="../../_shared/info.js"></script>
+<script src="../../_shared/bank.js"></script><script>BankUI.init({mount:"#bank",dataUrl:"../../data/bank/bank.json",storageKey:"ngn-bank"});</script>
+</body></html>

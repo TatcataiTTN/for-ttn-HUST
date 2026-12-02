@@ -50,3 +50,18 @@ python3 Communication-tech-for-IoT/build/gen_questions.py   # -> data/questions.
 ```bash
 cd Communication-tech-for-IoT && python3 -m http.server 8933   # serve locally
 ```
+
+## Next-Gen-Network — Starlink từ câu hỏi gốc
+
+Live: **https://tatcataittn.github.io/for-ttn-HUST/Next-Gen-Network/**
+
+Hệ thống tự học cho học phần "Mạng thế hệ sau" (HUST, cô Trương Thị Diệu Linh), Đề tài 7: giải pháp kỹ thuật của hệ thống Starlink.
+13 module đi từ câu hỏi "làm sao đưa Internet tới nơi không có cáp?" tới đủ năm ý của đề (vệ tinh và thông số, liên kết giữa vệ tinh,
+vệ tinh với mặt đất, thiết bị mặt đất, chất lượng và hạn chế). Mỗi module có slide theo mẫu HUST, ví dụ có lời giải từng bước,
+công cụ tương tác, quiz và nguồn; kèm ngân hàng 104 câu, từ điển thuật ngữ, tài liệu tham khảo, 6 notebook kiểm chứng và 7 sơ đồ draw.io.
+Tài liệu do công cụ AI soạn để học, không phải bài nộp; xem `Next-Gen-Network/README.md`.
+
+```bash
+cd Next-Gen-Network/build && python3 gen_site.py            # sinh lại vi/
+cd Next-Gen-Network && python3 -m http.server 8761          # xem cục bộ
+```

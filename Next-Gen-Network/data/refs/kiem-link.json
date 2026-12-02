@@ -1,0 +1,421 @@
+{
+ "S01": {
+  "tries": [
+   {
+    "url": "https://starlink.com/public-files/Gen2StarlinkSatellites.pdf",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://starlink.com/public-files/Gen2StarlinkSatellites.pdf",
+    "local_pages": 3,
+    "web_pages": 3,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://starlink.com/public-files/Gen2StarlinkSatellites.pdf",
+  "ok": true
+ },
+ "S02": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2210.11578v3",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2210.11578v3",
+    "local_pages": 14,
+    "web_pages": 14,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2210.11578v3",
+  "ok": true
+ },
+ "S03": {
+  "tries": [
+   {
+    "url": "https://doi.org/10.1145/3286062.3286075",
+    "http": "403",
+    "type": "text/html",
+    "final": "https://dl.acm.org/doi/10.1145/3286062.3286075"
+   }
+  ],
+  "page_url": "",
+  "ok": false
+ },
+ "S04": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2310.09242v2",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2310.09242v2",
+    "local_pages": 13,
+    "web_pages": 13,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2310.09242v2",
+  "ok": true
+ },
+ "S05": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2307.06863v1",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2307.06863v1",
+    "local_pages": 6,
+    "web_pages": 6,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2307.06863v1",
+  "ok": true
+ },
+ "S06": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2212.13697v1",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2212.13697v1",
+    "local_pages": 12,
+    "web_pages": 12,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2212.13697v1",
+  "ok": true
+ },
+ "S07": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2402.16448v2",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2402.16448v2",
+    "local_pages": 9,
+    "web_pages": 9,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2402.16448v2",
+  "ok": true
+ },
+ "S08": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2601.08439v1",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2601.08439v1",
+    "local_pages": 17,
+    "web_pages": 17,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2601.08439v1",
+  "ok": true
+ },
+ "S09": {
+  "tries": [
+   {
+    "url": "https://arxiv.org/pdf/2601.13790v1",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://arxiv.org/pdf/2601.13790v1",
+    "local_pages": 19,
+    "web_pages": 19,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://arxiv.org/pdf/2601.13790v1",
+  "ok": true
+ },
+ "S10": {
+  "tries": [
+   {
+    "url": "https://research.dial.uclouvain.be/server/api/core/bitstreams/4823fc83-2489-4cba-b536-aeeb27042bf7/content",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://research.dial.uclouvain.be/server/api/core/bitstreams/4823fc83-2489-4cba-b536-aeeb27042bf7/content",
+    "local_pages": 7,
+    "web_pages": 7,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://research.dial.uclouvain.be/server/api/core/bitstreams/4823fc83-2489-4cba-b536-aeeb27042bf7/content",
+  "ok": true
+ },
+ "S11": {
+  "tries": [
+   {
+    "url": "https://nishrs.github.io/pdf/2022/Starlink_Measurements-IMC.pdf",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://nishrs.github.io/pdf/2022/Starlink_Measurements-IMC.pdf",
+    "local_pages": 8,
+    "web_pages": 8,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://nishrs.github.io/pdf/2022/Starlink_Measurements-IMC.pdf",
+  "ok": true
+ },
+ "S12": {
+  "tries": [
+   {
+    "url": "https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf",
+    "local_pages": 34,
+    "web_pages": 34,
+    "similarity": 1.0,
+    "same": true
+   }
+  ],
+  "page_url": "https://docs.fcc.gov/public/attachments/DA-26-36A1.pdf",
+  "ok": true
+ },
+ "S13": {
+  "tries": [
+   {
+    "url": "https://doi.org/10.1117/12.3005057",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12877/3005057/Achieving-99-link-uptime-on-a-fleet-of-100G-space/10.1117/12.3005057.full"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S14": {
+  "tries": [
+   {
+    "url": "https://www.ofcom.org.uk/siteassets/resources/documents/consultations/category-3-4-weeks/consultation-temporary-ngso-gateway-access-to-e-band/starlink-supporting-submission-for-temporary-e-band-ngso-gateway-licence.pdf",
+    "http": "403",
+    "type": "text/html",
+    "final": "https://www.ofcom.org.uk/siteassets/resources/documents/consultations/category-3-4-weeks/consultation-temporary-ngso-gateway-access-to-e-band/starlink-supporting-submission-for-temporary-e-band-ngso-gateway-licence.pdf"
+   }
+  ],
+  "page_url": "https://www.ofcom.org.uk/siteassets/resources/documents/consultations/category-3-4-weeks/consultation-temporary-ngso-gateway-access-to-e-band/starlink-supporting-submission-for-temporary-e-band-ngso-gateway-licence.pdf",
+  "ok": false,
+  "ghi_chu": "Trang chặn công cụ tự động (403); người dùng tải tay ngày 27/11/2026 từ URL này, 7 trang, 21 câu trích khớp trang."
+ },
+ "S15": {
+  "tries": [
+   {
+    "url": "https://planet4589.org/space/con/star/stats.html",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://planet4589.org/space/con/star/stats.html"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S16": {
+  "tries": [
+   {
+    "url": "https://starlink.com/technology",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://starlink.com/technology"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S17": {
+  "tries": [
+   {
+    "url": "https://fccprod.servicenowservices.com/ibfs?id=ibfs_application_summary&number=SAT-MOD-20241011-00224",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://fccprod.servicenowservices.com/ibfs?id=ibfs_application_summary&number=SAT-MOD-20241011-00224"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S18": {
+  "tries": [
+   {
+    "url": "https://spacenews.com/?p=145860",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://spacenews.com/spacex-launches-first-upgraded-starlink-satellites/"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S19": {
+  "tries": [
+   {
+    "url": "https://microwavejournal.com/articles/36729-modern-flat-panel-antenna-technology-for-ku-ka-band-user-terminals-in-leo-satellite-communications-systems",
+    "http": "403",
+    "type": "text/html",
+    "final": "https://microwavejournal.com/articles/36729-modern-flat-panel-antenna-technology-for-ku-ka-band-user-terminals-in-leo-satellite-communications-systems"
+   }
+  ],
+  "page_url": "",
+  "ok": false
+ },
+ "S20": {
+  "tries": [
+   {
+    "url": "https://space-safety.starlink.com/docs/space-safety-articles/constellation_altitudes/",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://space-safety.starlink.com/docs/space-safety-articles/constellation_altitudes/"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S21": {
+  "tries": [
+   {
+    "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle",
+    "http": "200",
+    "type": "text/plain",
+    "final": "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S22": {
+  "tries": [
+   {
+    "url": "https://starlink.com/public-files/StarlinkLatency.pdf",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://starlink.com/public-files/StarlinkLatency.pdf"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S23": {
+  "tries": [
+   {
+    "url": "https://starlink.com/public-files/Commitment%20to%20Space%20Sustainability.pdf",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://starlink.com/public-files/Commitment%20to%20Space%20Sustainability.pdf"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S24": {
+  "tries": [
+   {
+    "url": "https://starlink.com/public-files/Starlink_Approach_to_Satellite_Demisability.pdf",
+    "http": "200",
+    "type": "application/pdf",
+    "final": "https://starlink.com/public-files/Starlink_Approach_to_Satellite_Demisability.pdf"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S25": {
+  "tries": [
+   {
+    "url": "https://starlink.com/updates/network-update",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://starlink.com/updates/network-update"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S26": {
+  "tries": [
+   {
+    "url": "https://starlink.com/updates/starlink-version-3-satellites",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://starlink.com/updates/starlink-version-3-satellites"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S27": {
+  "tries": [
+   {
+    "url": "https://starlink.com/updates/space-safety",
+    "http": "200",
+    "type": "text/html",
+    "final": "https://starlink.com/updates/space-safety"
+   }
+  ],
+  "page_url": "",
+  "ok": true
+ },
+ "S28": {
+  "tries": [
+   {
+    "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+    "http": "403",
+    "type": "text/html",
+    "final": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm"
+   }
+  ],
+  "page_url": "",
+  "ok": false
+ },
+ "S29": {
+  "page_url": "https://arxiv.org/pdf/2511.19468",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026",
+  "sha256": "0dee31ee1f2d9185d724e58d039a5df89c204797aad1cd006042ad31abd5b290"
+ },
+ "S30": {
+  "page_url": "https://arxiv.org/pdf/2309.14152",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026",
+  "sha256": "3833e614cdd399e3894c3978381ac4d5d8e27f68b899186a314e60c16cb0df84"
+ },
+ "S31": {
+  "page_url": "https://arxiv.org/pdf/2307.00402",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026",
+  "sha256": "9da5e0e9f46d9c9ff5a2236427c5911d40b3af184fe093949aead85a5247b6f7"
+ },
+ "S32": {
+  "page_url": "https://www.nasa.gov/wp-content/uploads/2023/05/3.-soa-power-2022.pdf",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026",
+  "sha256": "d486cbfc16a4bbeae8f3e525ef4fe7381110709bdce117d040fd8244b05490cf"
+ },
+ "S33": {
+  "page_url": "https://ntrs.nasa.gov/api/citations/20205003902/downloads/Introduction%20to%20Orbital%20Mechanics%20and%20Spacecraft%20Attitudes%20for%20Thermal%20Engineers%20CHARTS%20PDF.pdf",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026",
+  "sha256": "4bf7920d3d62b9bfc548a768575d47fd54d58730f3a9c0b8cd94f874a8c400c8"
+ },
+ "S39": {
+  "page_url": "https://starlink.com/public-files/starlinkProgressReport_2024.pdf",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026",
+  "sha256": "1e5eeeaacfdf2b739eba09dce665d95038c063372a15773b5a4c3659ac7e3d8b"
+ },
+ "S36": {
+  "page_url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.525-5-202411-I!!PDF-E.pdf",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026"
+ },
+ "S37": {
+  "page_url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.838-3-200503-I!!PDF-E.pdf",
+  "ghi_chu": "tệp cục bộ tải từ đúng địa chỉ này ngày 28/11/2026"
+ }
+}
