@@ -4,7 +4,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 import phys
 
-def fm(x, nd=2): return phys.fmt(x, nd)
+COMPUTED = set()          # mọi số do fm() sinh ra (tính bằng code), audit_numbers.py đối chiếu
+def fm(x, nd=2):
+    t = phys.fmt(x, nd); COMPUTED.add(t); return t
 
 KATEX = """<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script>window.KATEX_DELIMS=[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}];window.KATEX_MACROS={};</script>

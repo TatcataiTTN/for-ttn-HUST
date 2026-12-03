@@ -32,6 +32,7 @@ python3 gen_notebooks.py     # sinh và chạy 6 notebook
 python3 test_crosscheck.py   # so Python với JavaScript (630 phép)
 python3 verify_claims.py     # kiểm câu trích mới có đúng trang PDF không (cần thư mục nguồn)
 python3 audit_bank.py        # lệch vị trí, lệch độ dài đáp án
+python3 audit_numbers.py     # mọi số trên trang phải do code tính hoặc có trong tài liệu nguồn đã kiểm
 python3 test_site.py         # Selenium: trang, widget, quiz, liên kết
 cd .. && python3 -m http.server 8761   # xem tại http://127.0.0.1:8761/vi/index.html
 ```
