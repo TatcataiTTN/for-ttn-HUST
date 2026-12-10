@@ -49,11 +49,16 @@ def load(path, name):
     return m
 
 
+_SLOT = 0
+
+
 def questions(lid, mod):
     """Câu hỏi của một bài, đáp án đúng xáo vị trí bằng seed cố định theo mã câu (không phụ thuộc lần build)."""
     out = []
     QS = getattr(mod, "QUESTIONS", [])
-    slots = [k % 4 for k in range(len(QS))]          # vị trí đáp án đúng chia đều A, B, C, D trong mỗi bài, thứ tự xáo theo seed của bài
+    global _SLOT
+    slots = [(_SLOT + k) % 4 for k in range(len(QS))]   # vị trí đáp án đúng chia đều A-D, nối tiếp qua các bài; thứ tự xáo theo seed của bài
+    _SLOT += len(QS)
     random.Random(lid).shuffle(slots)
     for i, q in enumerate(QS, 1):
         qid = "%s-%d" % (lid, i)
