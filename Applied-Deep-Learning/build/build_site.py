@@ -192,10 +192,18 @@ def build():
             rows.append('<div class="fm"><div class="fh"><b>%s</b> <span class="muted">· %s</span></div><div class="ftex">$$%s$$</div>%s</div>' % (
                 esc(name), link, esc(tex, quote=False), '<div class="fn">%s</div>' % fmt(note, inline=True) if note else ""))
         secs.append('<section class="step" id="%s"><h2 class="nf">%s · %s</h2>%s</section>' % (lid, lid, esc(titles[lid]), "".join(rows)))
-    toc = " · ".join('<a href="#%s">%s %s</a>' % (l, l, esc(titles[l])) for l in formulas.F)
-    page("cong-thuc/index.html", "Công thức", ('<h1>Tổng hợp công thức<small>%d công thức của 11 bài, mỗi công thức có link về slide gốc</small></h1>'
+    import notation
+    nsec = []; nn = 0
+    for gi, (grp, rows) in enumerate(notation.N, 1):
+        nn += len(rows)
+        tr = "".join('<tr><td class="sym">$%s$</td><td>%s</td><td class="muted">%s</td></tr>' % (esc(t, quote=False), fmt(m, inline=True), fmt(n, inline=True)) for t, m, n in rows)
+        nsec.append('<h3 id="kh%d">%s</h3><div class="tw"><table class="t nt"><tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Ghi chú, ví dụ</th></tr>%s</table></div>' % (gi, esc(grp), tr))
+    notes_html = ('<section class="step" id="ky-hieu"><h2 class="nf">Ký hiệu dùng chung (%d ký hiệu)</h2><p class="muted">%s</p>%s</section>') % (
+        nn, " · ".join('<a href="#kh%d">%s</a>' % (i, esc(g)) for i, (g, _) in enumerate(notation.N, 1)), "".join(nsec))
+    toc = '<a href="#ky-hieu"><b>Ký hiệu dùng chung</b></a> · ' + " · ".join('<a href="#%s">%s %s</a>' % (l, l, esc(titles[l])) for l in formulas.F)
+    page("cong-thuc/index.html", "Công thức", ('<h1>Tổng hợp công thức và ký hiệu<small>%d công thức của 11 bài, mỗi công thức có link về slide gốc; bảng ký hiệu dùng chung ở đầu trang</small></h1>'
          '<div class="callout">%s</div><div class="callout warn">Ký hiệu theo slide của môn. Mục ghi "bổ sung" là công thức chuẩn nhắc trong lời giảng, không có riêng trên slide. '
-         'Chỗ slide gốc ghi nhầm (Focal loss $\\gamma$, BLEU, GRU) có ghi chú ngay dưới công thức.</div>%s') % (nf, toc, "".join(secs)), "formulas",
+         'Chỗ slide gốc ghi nhầm (Focal loss $\\gamma$, BLEU, GRU) có ghi chú ngay dưới công thức.</div>%s%s') % (nf, toc, notes_html, "".join(secs)), "formulas",
          "Tổng hợp công thức môn Học sâu và ứng dụng IT4653 theo từng bài")
 
     # ---- trang chủ ----

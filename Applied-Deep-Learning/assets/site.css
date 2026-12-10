@@ -91,3 +91,8 @@ pre.code{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:a
 
 /* ---- bảng công thức ---- */
 .fm{border-top:1px solid var(--border);padding:8px 0}.fm:first-of-type{border-top:0}.ftex{overflow-x:auto;overflow-y:hidden}.fn{font-size:.93rem;color:var(--muted)}.step>h2.nf:before{content:none}
+.tw{overflow-x:auto}table.nt td.sym{white-space:nowrap;width:1%;font-size:1.02rem}table.nt td{vertical-align:middle}
+.fn,.ftex,.ltext{overflow-x:auto;overflow-y:hidden}.fn .katex,.ltext .katex{white-space:normal}
+.tw,.fn,.ftex,.ltext,.fm,table.t td,.callout,.step li{position:relative}
+.katex .katex-mathml{width:1px;height:1px;overflow:hidden}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
