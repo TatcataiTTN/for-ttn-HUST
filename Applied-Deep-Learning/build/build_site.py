@@ -19,7 +19,7 @@ esc = html.escape
 COURSE = "Học sâu và ứng dụng"
 KATEX = ('<link rel="stylesheet" href="{b}vendor/katex/katex.min.css"><script defer src="{b}vendor/katex/katex.min.js"></script>'
          '<script defer src="{b}vendor/katex/auto-render.min.js"></script>')
-NAV = [("index.html", "Trang chủ", "home"), ("lectures/index.html", "Bài giảng", "lectures"), ("quiz/index.html", "Câu hỏi và thi thử", "quiz"),
+NAV = [("index.html", "Trang chủ", "home"), ("lectures/index.html", "Bài giảng", "lectures"), ("quiz/index.html", "Câu hỏi và thi thử", "quiz"), ("cong-thuc/index.html", "Công thức", "formulas"),
        ("project/index.html", "Đồ án nhóm", "project")]
 
 
@@ -180,12 +180,31 @@ def build():
         '<button type="button" class="btn red" id="bexam">Bắt đầu thi</button> <button type="button" class="btn alt" id="breset">Xoá tiến độ</button>'
         '<div id="hist" class="muted"></div></div><div id="out"></div></div>') % (len(allq), len({q["lec"] for q in allq})), "quiz", "Luyện tập và thi thử trắc nghiệm IT4653")
 
+    # ---- bảng công thức ----
+    import formulas
+    titles = {l[0]: l[3] for l in LECTURES}
+    secs = []; nf = 0
+    for lid, items in formulas.F.items():
+        rows = []
+        for sl, name, tex, note in items:
+            nf += 1
+            link = '<a href="../lectures/%s.html#s%d">slide %d</a>' % (lid, sl, sl) if sl else '<span class="muted">bổ sung</span>'
+            rows.append('<div class="fm"><div class="fh"><b>%s</b> <span class="muted">· %s</span></div><div class="ftex">$$%s$$</div>%s</div>' % (
+                esc(name), link, esc(tex, quote=False), '<div class="fn">%s</div>' % fmt(note, inline=True) if note else ""))
+        secs.append('<section class="step" id="%s"><h2 class="nf">%s · %s</h2>%s</section>' % (lid, lid, esc(titles[lid]), "".join(rows)))
+    toc = " · ".join('<a href="#%s">%s %s</a>' % (l, l, esc(titles[l])) for l in formulas.F)
+    page("cong-thuc/index.html", "Công thức", ('<h1>Tổng hợp công thức<small>%d công thức của 11 bài, mỗi công thức có link về slide gốc</small></h1>'
+         '<div class="callout">%s</div><div class="callout warn">Ký hiệu theo slide của môn. Mục ghi "bổ sung" là công thức chuẩn nhắc trong lời giảng, không có riêng trên slide. '
+         'Chỗ slide gốc ghi nhầm (Focal loss $\\gamma$, BLEU, GRU) có ghi chú ngay dưới công thức.</div>%s') % (nf, toc, "".join(secs)), "formulas",
+         "Tổng hợp công thức môn Học sâu và ứng dụng IT4653 theo từng bài")
+
     # ---- trang chủ ----
     nslide = sum(l[1] for l in LECTURES)
     home = ('<h1>Học sâu và ứng dụng (IT4653)<small>Tự học theo slide gốc, ôn thi trắc nghiệm, và đồ án nhóm AE, VAE, DCGAN</small></h1>'
             '<div class="cards">'
             '<a class="card" href="lectures/index.html"><span class="id">Bài giảng</span><b>11 bài, %d slide</b><span>Ảnh từng slide gốc và lời giảng tiếng Việt, đánh dấu slide cốt lõi để ôn nhanh</span></a>'
             '<a class="card" href="quiz/index.html"><span class="id">Câu hỏi</span><b>%d câu trắc nghiệm</b><span>Luyện tập có giải thích ngay, hoặc thi thử có đồng hồ và chấm điểm</span></a>'
+            '<a class="card" href="cong-thuc/index.html"><span class="id">Công thức</span><b>Tổng hợp công thức</b><span>Mọi công thức của 11 bài, gom theo bài, có link về slide</span></a>'
             '<a class="card" href="project/index.html"><span class="id">Đồ án nhóm</span><b>AE → VAE → DCGAN trên MNIST</b><span>Từng bước đã làm gì, làm ra sao; giải thích sâu 44 slide bảo vệ</span></a></div>'
             '<h2>Các bài giảng</h2><div class="cards">%s</div>'
             '<h2>Nguồn</h2><div class="callout">Slide gốc tiếng Anh của giảng viên (11 bộ, xem ở từng bài) và lecture note tiếng Việt 10 chương '

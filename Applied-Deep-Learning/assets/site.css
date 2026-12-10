@@ -88,3 +88,6 @@ pre.code{background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:a
 .lbx-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:72px;font-size:2.4rem;padding-bottom:6px}
 .lbx-prev{left:8px}.lbx-next{right:8px}.lbx-nav:disabled{opacity:.25;cursor:default}
 @media (max-width:640px){.lbx-stage{padding:0 4px 8px}.lbx-nav{width:40px;height:56px;font-size:2rem;background:rgba(0,0,0,.45)}.lbx-prev{left:4px}.lbx-next{right:4px}}
+
+/* ---- bảng công thức ---- */
+.fm{border-top:1px solid var(--border);padding:8px 0}.fm:first-of-type{border-top:0}.ftex{overflow-x:auto;overflow-y:hidden}.fn{font-size:.93rem;color:var(--muted)}.step>h2.nf:before{content:none}
