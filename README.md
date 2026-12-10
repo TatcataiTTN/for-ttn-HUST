@@ -2,6 +2,18 @@
 
 Static, browser-only study material (no backend). Hosted on GitHub Pages.
 
+## Applied-Deep-Learning — IT4653 Học sâu và ứng dụng
+
+Live: **https://tatcataittn.github.io/for-ttn-HUST/Applied-Deep-Learning/**
+
+Self-study site for IT4653 (HUST): every slide of the 11 original lecture decks with a Vietnamese teaching script and a value level (★★★ core / ★★ important / ★ context), a few multiple-choice questions per lecture (practice with explanations, or a timed mock exam), and a step-by-step explanation of the group project (AE → VAE → DCGAN on MNIST) with a walkthrough of its 44 defence slides.
+
+```bash
+cd Applied-Deep-Learning && python3 build/render.py        # slide images (needs the course PDFs next to the repo)
+python3 build/check_lecture.py L03                          # check one lecture script
+python3 build/build_site.py                                 # build every page; stops if a computed answer is wrong
+```
+
 ## Integrate-Process-Big-Data-VTT — IT5427 self-study system
 
 Live: **https://tatcataittn.github.io/for-ttn-HUST/Integrate-Process-Big-Data-VTT/**
