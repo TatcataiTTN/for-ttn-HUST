@@ -11,7 +11,7 @@ def ok(cond, msg):
     global passes
     if cond: passes += 1
     else: fails.append(msg); print("  LỖI:", msg)
-pages = sorted(ROOT.glob("vi/**/index.html")) + [ROOT / "index.html"]
+pages = sorted(set(ROOT.glob("vi/**/index.html")) | set(ROOT.glob("vi/giang-slide/*.html"))) + [ROOT / "index.html"]
 # ---------- A. tĩnh ----------
 class L(html.parser.HTMLParser):
     def __init__(s): super().__init__(); s.links, s.ids = [], set()

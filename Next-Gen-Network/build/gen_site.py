@@ -105,6 +105,7 @@ def index_page():
 <h2 class="sec" id="theo-slide">Học theo bộ slide bản nộp</h2><p class="simd">Bộ slide nộp có 43 trang; bảng cho biết mỗi slide được giảng kỹ ở module nào, để ôn đúng phần mình nói.</p>{slide_map}
 <h2 class="sec" id="cong-cu">Công cụ và tài liệu</h2>
 <div class="grid"><a class="mod-card" href="ngan-hang/index.html"><div class="no">LUYỆN TẬP</div><h3>Ngân hàng câu hỏi</h3><p>{nq} câu trắc nghiệm, lọc theo module và loại câu, có giải thích, lưu tiến độ.</p><div class="go">Mở →</div></a>
+<a class="mod-card" href="giang-slide/index.html"><div class="no">BÀI GIẢNG CỦA CÔ</div><h3>Giảng slide cô Linh</h3><p>50 slide quan trọng của bài 4 "Mạng thông tin quang", lời giảng Việt và Anh, nối với đề tài Starlink, 15 bài tập kiểm bằng máy, xem toàn màn hình.</p><div class="go">Mở →</div></a>
 <a class="mod-card" href="thuat-ngu/index.html"><div class="no">TRA CỨU</div><h3>Thuật ngữ</h3><p>{len(GL.GLOSS)} thuật ngữ có định nghĩa, tìm không dấu.</p><div class="go">Mở →</div></a>
 <a class="mod-card" href="modules/{REF_SLUG}/index.html"><div class="no">NGUỒN</div><h3>Tài liệu tham khảo</h3><p>Mọi nguồn được trích, mỗi nguồn có liên kết thật và liên kết mở đúng trang.</p><div class="go">Mở →</div></a></div>"""
     mastery_js = """<script>(function(){var el=document.getElementById('mastery');if(!el)return;var M=JSON.parse(el.dataset.mods),rows='',ok=0;

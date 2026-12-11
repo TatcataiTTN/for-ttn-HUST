@@ -44,4 +44,18 @@ Nội dung: `build/content_a.py` (module 01 đến 04), `content_b.py` (05 đế
 
 ## Nguồn
 
+## Giảng slide cô Linh (lecture walkthrough)
+
+`vi/giang-slide/`: 50 slide quan trọng của bài 4 "Mạng thông tin quang" của cô Trương Diệu Linh (deck 166 slide, cô ẩn 13 khi trình chiếu), giữ đúng số slide gốc. Mỗi thẻ: ảnh slide, lời giảng tiếng Anh và tiếng Việt (nút EN / EN+VI / VI), mức ★★★/★★/★, "Giá trị" nối với đề tài Starlink (trích nguồn [Sxx]), 15 bài tập có lời giải ẩn, đáp số kiểm bằng sympy (build dừng nếu sai); bấm ảnh để trình chiếu toàn màn hình (← →, Home/End, Esc, F, vuốt). Bản in A4 ngang "slide trái, lời giảng phải": `data/lecture-scripts/L04-Mang-thong-tin-quang.pdf`. Làm theo chuẩn lecture walkthrough của skill build-complete-self-study-system.
+
+Slide thuộc về cô Linh (cô đăng công khai ở trang môn học); site chỉ đăng 50 trên 166 slide, kèm liên kết về trang của cô.
+
+```bash
+python3 render_L04.py            # pptx -> PDF (LibreOffice) -> ảnh theo số slide gốc -> WebP (cần bản pptx trong 02_Tai-lieu-mon-hoc/...)
+python3 lecture_pages.py         # kiểm (thứ tự, ảnh, slide ẩn, $, chk sympy) rồi dựng trang
+python3 lectures_test.py         # Selenium: ảnh, ngôn ngữ, lời giải, trình chiếu, điện thoại 390 px, PDF
+python3 script_pdf.py            # bản in PDF (cần server 8761; nén bằng ghostscript)
+```
+Nội dung: `build/lectures/L04_mang_quang.py`.
+
 Không lưu PDF có bản quyền trong repo. Danh mục nguồn, liên kết thật và liên kết mở đúng trang ở trang *Tài liệu tham khảo*; số trang là số trang của tệp PDF.

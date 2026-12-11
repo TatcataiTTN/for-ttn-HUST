@@ -17,7 +17,7 @@ THEME_BOOT = """<script>(function(){try{var t=localStorage.getItem('ngn-theme');
 def topbar(vi):   # vi = đường dẫn tương đối tới thư mục vi/
     return f"""<div class="topbar">
   <a class="brand" href="{vi}index.html"><img src="{vi}../assets/images/hust_logo.png" alt="HUST"><span>Mạng thế hệ sau<small>Starlink từ nguyên lý gốc</small></span></a>
-  <nav><a href="{vi}index.html#modules">Module</a><a href="{vi}ngan-hang/index.html">Ngân hàng câu hỏi</a><a href="{vi}thuat-ngu/index.html">Thuật ngữ</a><a href="{vi}modules/99-tai-lieu-tham-khao/index.html">Tài liệu tham khảo</a></nav>
+  <nav><a href="{vi}index.html#modules">Module</a><a href="{vi}ngan-hang/index.html">Ngân hàng câu hỏi</a><a href="{vi}thuat-ngu/index.html">Thuật ngữ</a><a href="{vi}giang-slide/index.html">Giảng slide cô Linh</a><a href="{vi}modules/99-tai-lieu-tham-khao/index.html">Tài liệu tham khảo</a></nav>
   <details class="switcher"><summary>🎨 Giao diện</summary><div class="menu"><button data-theme-set="light">☀️ Sáng</button><button data-theme-set="dark">🌙 Tối</button>
   <button data-font-set="Georgia, serif">Font có chân</button><button data-font-set="">Font mặc định</button></div></details></div>"""
 
