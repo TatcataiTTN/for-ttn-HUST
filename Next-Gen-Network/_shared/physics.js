@@ -61,6 +61,14 @@
       }
       return out;
     },
+    // ngân sách đường truyền, độ sẵn sàng, TCP (module 15, 17); viết độc lập với phys.py
+    slantRange: function (h, e) { var s = Math.sin(e * D2R); return Math.sqrt(R * R * s * s + 2 * R * h + h * h) - R * s; },
+    shannonMbps: function (bMHz, snrDb) { return bMHz * Math.log(1 + Math.pow(10, snrDb / 10)) / Math.LN2; },
+    rawRateMbps: function (nsc, bits, nsym, fps) { return nsc * bits * nsym * fps / 1e6; },
+    nines: function (aPct) { return -Math.log(1 - aPct / 100) / Math.LN10; },
+    downtimeMinYear: function (aPct) { return (100 - aPct) / 100 * 525600; },
+    tcpCapBps: function (w, rttMs) { return w * 1000 / rttMs; },
+    bdpBytes: function (mbps, rttMs) { return mbps * 125000 * rttMs / 1000; },
     fmt: function (x, nd) {
       nd = nd == null ? 2 : nd;
       return Number(x).toLocaleString('vi-VN', { minimumFractionDigits: nd, maximumFractionDigits: nd });

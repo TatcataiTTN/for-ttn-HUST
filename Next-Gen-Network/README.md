@@ -10,12 +10,15 @@ Trang chạy thật: **https://tatcataittn.github.io/for-ttn-HUST/Next-Gen-Netwo
 |---|---|
 | 1. Vệ tinh, thông số triển khai, mô hình | 02, 03, 04, 08, 09 |
 | 2. Giao tiếp giữa vệ tinh | 07 |
-| 3. Vệ tinh với mặt đất, vấn đề khi vệ tinh chuyển động | 04, 05, 06 |
+| 3. Vệ tinh với mặt đất, vấn đề khi vệ tinh chuyển động | 04, 05, 06, 15 (giao thức) |
 | 4. Thiết bị thu phát mặt đất | 10 |
-| 5. Hạn chế, vấn đề tồn tại, chất lượng | 11 |
-| Nền, mở rộng | 01, 12, 13 |
+| 5. Hạn chế, vấn đề tồn tại, chất lượng | 11, 17 (vùng phủ, độ sẵn sàng, ngân sách đường truyền) |
+| Bổ sung của nhóm: Starlink tại Việt Nam | 16 |
+| Nền, mở rộng | 01, 12, 14 (lịch sử, so sánh chòm sao), 13 (ôn tập, học cuối) |
 
-Mỗi module gồm: slide HUST 1280x720, giải thích nôm na, công thức, ví dụ có lời giải từng bước, công cụ tương tác, bài giảng theo câu hỏi gốc, quiz và nguồn. Cộng thêm: ngân hàng câu hỏi, từ điển thuật ngữ, tài liệu tham khảo, 6 notebook kiểm chứng, 7 sơ đồ draw.io.
+Trang chủ có thêm bảng **học theo bộ slide bản nộp 43 trang**: mỗi slide được giảng kỹ ở module nào.
+
+Mỗi module gồm: slide HUST 1280x720, giải thích nôm na, công thức, ví dụ có lời giải từng bước, công cụ tương tác (8 công cụ), bài giảng theo câu hỏi gốc, quiz và nguồn. Cộng thêm: ngân hàng câu hỏi, từ điển thuật ngữ, tài liệu tham khảo, 6 notebook kiểm chứng, 7 sơ đồ draw.io.
 
 ## Tài liệu do công cụ AI soạn
 
@@ -29,7 +32,7 @@ python3 gen_drawio.py        # 7 sơ đồ draw.io -> assets/diagrams (cần l�
 python3 gen_charts.py        # 7 đồ thị từ công thức
 python3 gen_site.py          # sinh toàn bộ vi/ và data/*.json
 python3 gen_notebooks.py     # sinh và chạy 6 notebook
-python3 test_crosscheck.py   # so Python với JavaScript (630 phép)
+python3 test_crosscheck.py   # so Python với JavaScript (697 phép)
 python3 verify_claims.py     # kiểm câu trích mới có đúng trang PDF không (cần thư mục nguồn)
 python3 audit_bank.py        # lệch vị trí, lệch độ dài đáp án
 python3 audit_numbers.py     # mọi số trên trang phải do code tính hoặc có trong tài liệu nguồn đã kiểm
@@ -37,7 +40,7 @@ python3 test_site.py         # Selenium: trang, widget, quiz, liên kết
 cd .. && python3 -m http.server 8761   # xem tại http://127.0.0.1:8761/vi/index.html
 ```
 
-Nội dung: `build/content_a.py` (module 01 đến 04), `content_b.py` (05 đến 08), `content_c.py` (09 đến 13); bài giảng theo câu hỏi lấy từ `build/study_md/`. Công thức vật lý: `build/phys.py` và `_shared/physics.js`.
+Nội dung: `build/content_a.py` (module 01 đến 04), `content_b.py` (05 đến 08), `content_c.py` (09 đến 13), `content_d.py` (14 đến 17, phần bộ slide bản nộp có mà 13 module đầu chưa dạy); bài giảng theo câu hỏi lấy từ `build/study_md/`. Công thức vật lý: `build/phys.py` và `_shared/physics.js`.
 
 ## Nguồn
 

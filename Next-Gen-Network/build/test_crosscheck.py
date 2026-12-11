@@ -30,6 +30,17 @@ for dphi in (-120, -30, 0, 45, 90, 150):
 cases += [("solarKw", [104.96, 0.22, 0.9], P.solar_kw(104.96, 0.22, 0.9))]
 for f in (2, 12, 30):
     for h in H: cases.append(("fsplExactDb", [f, h], P.fspl_exact_db(f, h)))   # dạng (5) chính xác, tính độc lập ở hai bản
+for h in (340, 485, 550, 630, 1200):
+    for e in (10, 25, 40, 60, 90): cases.append(("slantRange", [h, e], P.slant_range(h, e)))
+for b in (60, 240, 480):
+    for s in (0, 5, 10, 18.7, 25): cases.append(("shannonMbps", [b, s], P.shannon_mbps(b, s)))
+cases.append(("rawRateMbps", [1020, 4, 298, 750], P.raw_rate_mbps(1020, 4, 298, 750)))
+for a in (90, 96.37, 99, 99.72, 99.9, 99.99, 99.999):
+    cases += [("nines", [a], P.nines(a)), ("downtimeMinYear", [a], P.downtime_min_year(a))]
+for w in (65535, 1048576):
+    for r in (20, 50, 560): cases.append(("tcpCapBps", [w, r], P.tcp_cap_bps(w, r)))
+for mb in (100, 178, 400):
+    for r in (50, 560): cases.append(("bdpBytes", [mb, r], P.bdp_bytes(mb, r)))
 js = HERE.parent / "_shared" / "physics.js"
 prog = """const P=require(%s);const cs=JSON.parse(require('fs').readFileSync(0,'utf8'));
 const out=cs.map(([n,a])=>{ if(n.startsWith('rainKAlpha:')){const q=P.rainKAlpha(a[0],a[1],a[2],a[3]);return n.endsWith(':k')?q.k:q.a}

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Kiểm thử toàn site. Cần server cục bộ: python3 -m http.server 8761 (chạy ở thư mục Next-Gen-Network). Dùng: python3 test_site.py [BASE_URL]
 Phần A (tĩnh): HTML parse, liên kết tương đối tồn tại, neo trích dẫn #ref-Sxx có ở trang tham khảo.
-Phần B (Chrome): console sạch, ảnh không hỏng, KaTeX hiển thị, bảy công cụ khớp Python, quiz, ngân hàng, thuật ngữ, bảng nắm vững."""
+Phần B (Chrome): console sạch, ảnh không hỏng, KaTeX hiển thị, tám công cụ khớp Python, quiz, ngân hàng, thuật ngữ, bảng nắm vững."""
 import html.parser, json, math, pathlib, re, sys, time, urllib.parse
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; sys.path.insert(0, str(HERE))
 import phys as P
@@ -101,7 +101,13 @@ for h, b in ((485, 0), (485, 60), (1150, 30), (485, 75)):
     setv("#h", h); setv("#b", b)
     ok(all(close(raw(k), v) for k, v in (("df", P.dark_fraction(h, b) * 100), ("dm", P.dark_minutes(h, b)), ("kwh", P.battery_kwh_per_kw(h, b)), ("bc", P.beta_crit_deg(h)))), f"widget eclipse lệch Python ở h={h}, β={b}")
 ok(close(raw("pk"), P.solar_kw(104.96, 0.22, 0.9)), "widget eclipse: công suất pin lệch Python")
-print("B2. 7 công cụ tương tác khớp Python ở nhiều bộ đầu vào")
+load(mod("17-vung-phu-san-sang"))
+for h, e, fg, b, s, a in ((485, 40, 12, 240, 10, 99.9), (550, 40, 12, 240, 18.7, 96.37), (340, 25, 20, 480, 3, 99.99), (1200, 90, 2, 60, 0, 90)):
+    setv("#h", h); setv("#e", e); setv("#f", fg); setv("#b", b); setv("#s", s); setv("#a", a); dd = P.slant_range(h, e)
+    ok(all(close(raw(k), v) for k, v in (("d", dd), ("fs", P.fspl_db(fg, dd)), ("fx", P.fspl_exact_db(fg, dd)), ("c", P.shannon_mbps(b, s)), ("n9", P.nines(a)), ("dt", P.downtime_min_year(a)))), f"widget budget lệch Python ở h={h}, e={e}, f={fg}, B={b}, SNR={s}, A={a}")
+setv("#h", 485); setv("#e", 40); setv("#f", 12); setv("#b", 240); setv("#s", 10)
+ok(d.find_element("css selector", ".sim #fx").text == "171,18" and d.find_element("css selector", ".sim #c").text == "830,3", "widget budget: không ra 171,18 dB và 830,3 Mbit/s như slide D2")
+print("B2. 8 công cụ tương tác khớp Python ở nhiều bộ đầu vào")
 # quiz, deck, bank, glossary, mastery
 load(mod("02-quy-dao-chuyen-dong"))
 q = d.execute_script("return JSON.parse(document.querySelector('.quiz script').textContent).items[0]")
@@ -123,7 +129,8 @@ ok(d.find_element("css selector", ".mdeck-count").text.startswith("2/"), "deck: 
 d.execute_script("document.querySelector('.obj input[data-obj=\"0\"]').click()"); time.sleep(0.1)
 ok("true" in d.execute_script("return localStorage.getItem('ngn-obj-02')"), "mục tiêu: không lưu ô tích")
 load(f"{BASE}/vi/index.html", 2.0)
-ok(d.execute_script("return document.querySelectorAll('#mastery tr').length") == 14, "bảng nắm vững: không đủ 13 hàng")
+nmods = len(d.execute_script("return JSON.parse(document.getElementById('mastery').dataset.mods)"))
+ok(nmods == 17 and d.execute_script("return document.querySelectorAll('#mastery tr').length") == nmods + 1, f"bảng nắm vững: kỳ vọng 17 module, có {nmods}")
 ok("1/4" in d.find_element("css selector", "#mastery").text and "7/8" in d.find_element("css selector", "#mastery").text, "bảng nắm vững: không phản ánh tiến độ đã lưu")
 load(f"{BASE}/vi/ngan-hang/index.html", 2.5)
 ok(d.execute_script("return document.querySelectorAll('#bank .qitem').length") == 10, "ngân hàng: trang đầu không có 10 câu")

@@ -24,13 +24,26 @@ CLAIMS = [   # (nguồn, tiền tố tệp, trang PDF, câu gốc ngắn, nơi d
  ("S33", "S33_", 139, "Fraction of Orbit Spent in Sunlight/Eclipse", "M08"),
  ("S29", "S29_", 12, "Assum- ing 22% solar panel efficiency", "M08 ví dụ 1"),
  ("S30", "S30_", 3, "each 4.1 x 12.8 m", "M08 ví dụ 1"),
+ ("S63", "S63_", 4, "The delay*bandwidth product (DBP) defines the amount of data", "M15 công thức, ví dụ 2"),
+ ("S63", "S63_", 4, "TCP uses all packet drops as", "M15 slide 7"),
+ ("S63", "S63_", 9, "Slow start begins by initializing cwnd to 1 segment", "M15 ví dụ 3"),
+ ("S63", "S63_", 9, "received during slow start, the value of cwnd is increased by 1", "M15 ví dụ 3"),
+ ("S63", "S63_", 9, "this leads to an idle time of", "M15 slide 6"),
+ ("S63", "S63_", 12, "throughput = window size / RTT", "M15 công thức, slide 5"),
+ ("S63", "S63_", 12, "65,535 bytes / 560 ms = 117,027 bytes/second", "M15 ví dụ 1"),
+ ("S63", "S63_", 12, "The window scaling options outlined in [JBB92] should be", "M15 slide 5"),
+ ("S59", "S59_", None, "have been removed from the operational shell", "M16 slide 8"),
+ ("S59", "S59_", None, "may nevertheless be providing operational service", "M16 slide 8"),
 ]
 norm = lambda s: re.sub(r"[^0-9a-z]", "", unicodedata.normalize("NFKC", s).lower())
 bad = 0
 for src, pref, page, quote, where in CLAIMS:
-    f = next((x for d in DIRS if d.exists() for x in sorted(d.glob(pref + "*")) if x.suffix in (".pdf", ".htm")), None)
+    f = next((x for d in DIRS if d.exists() for x in sorted(d.glob(pref + "*")) if x.suffix in (".pdf", ".htm", ".html", ".txt")), None)
     if not f: print("KHÔNG CÓ TỆP", src); bad += 1; continue
-    if f.suffix == ".htm":
+    if f.suffix == ".txt":                                   # RFC: trang ngăn bằng ký tự \f, trùng nhãn [Page n]
+        pages = f.read_text(encoding="utf-8", errors="ignore").split("\f")
+        ok = norm(quote) in norm(pages[page - 1] if page else "".join(pages))
+    elif f.suffix in (".htm", ".html"):
         t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", f.read_text(encoding="utf-8", errors="ignore")))); ok = norm(quote) in norm(t)
     else:
         ok = False

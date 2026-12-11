@@ -7,11 +7,11 @@ sys.path.insert(0, str(HERE))
 import deck_lib as D, site_lib as S, glossary as GL
 
 MODS = []
-for name in ("content_a", "content_b", "content_c"):
+for name in ("content_a", "content_b", "content_c", "content_d"):
     try: MODS += importlib.import_module(name).MODS
     except ModuleNotFoundError as e:
         if e.name != name: raise
-MODS.sort(key=lambda m: m["id"])
+MODS.sort(key=lambda m: (m["id"] == "13", m["id"]))   # module 13 (ôn tập) học sau cùng, sau 14-17
 REF_SLUG = "99-tai-lieu-tham-khao"
 CITED = {}                                           # mã -> tập trang, gộp toàn site
 def add_cites(d):
@@ -74,22 +74,35 @@ def index_page():
     mods_json = json.dumps([dict(id=m["id"], slug=m["slug"], title=m["title"], obj=len(m["objectives"]), nq=len(m["quiz"])) for m in MODS], ensure_ascii=False).replace("'", "&#39;")
     mapping = S.table(["Ý của đề của cô", "Học ở module"], [
         ["1. Vệ tinh, thông số triển khai (tần số, độ cao, chuyển động, năng lượng, khả năng vận hành, thời gian duy trì), mô hình triển khai", "02, 03, 04, 08, 09"],
-        ["2. Giao tiếp giữa vệ tinh", "07"], ["3. Giao tiếp vệ tinh với mặt đất, vấn đề khi vệ tinh chuyển động", "04, 05, 06"],
-        ["4. Thiết bị thu phát mặt đất", "10"], ["5. Hạn chế, vấn đề tồn tại, đánh giá chất lượng", "11"], ["Nền, mở rộng: bài toán gốc, 5G và lịch sử, ôn tập từ gốc", "01, 12, 13"]])
+        ["2. Giao tiếp giữa vệ tinh", "07"], ["3. Giao tiếp vệ tinh với mặt đất, vấn đề khi vệ tinh chuyển động", "04, 05, 06, 15"],
+        ["4. Thiết bị thu phát mặt đất", "10"], ["5. Hạn chế, vấn đề tồn tại, đánh giá chất lượng", "11, 17"], ["Bổ sung của nhóm: Starlink tại Việt Nam", "16, 17"],
+        ["Nền, mở rộng: bài toán gốc, 5G, lịch sử và so sánh chòm sao, ôn tập từ gốc", "01, 12, 14, 13"]])
+    slide_map = S.table(["Slide bản nộp (43 trang)", "Nội dung", "Học ở module"], [
+        ["1, 2", "mở đầu, cách đọc số liệu", "01"], ["3, 4", "lộ trình ý tưởng, các luồng phát triển, lệnh FCC 25/11/2026", "14, 12"],
+        ["5", "mô hình triển khai ba phân đoạn", "01, 10"], ["6", "so sánh với Amazon Leo, Iridium, OneWeb", "14"],
+        ["7, 8", "số vệ tinh và độ cao, các nhóm quỹ đạo", "03, 14"], ["9 đến 11", "vận tốc, chu kỳ, thời gian ở trên đầu", "02"],
+        ["12", "demo: vệ tinh nhìn từ Hà Nội", "03"], ["13, 14", "băng tần, lý do chọn băng, mưa", "04"],
+        ["15, 16", "nguồn điện, bóng Trái Đất, nạp xả", "08, 09"], ["17", "liên kết laser", "07"],
+        ["18 đến 20", "Doppler, chu kỳ chuyển vệ tinh", "06"], ["21 đến 24", "giao thức: yêu cầu, năm tầng, TCP, PEP, DTN, tầng ứng dụng", "15"],
+        ["25", "đường đi gói tin, thiết bị người dùng", "05, 07, 10"], ["26 đến 28", "độ trễ, hạn chế và chất lượng", "02, 11"],
+        ["29 đến 33", "Việt Nam: kênh bán, mốc, điểm triển khai, mục tiêu và hiện trạng", "16"],
+        ["34, 35", "mô hình vùng phủ, độ sẵn sàng cho Việt Nam", "17"], ["36", "tổng kết", "13"],
+        ["D1; D2", "công bố, đo, tự tính; ngân sách đường truyền Ku", "11, 13; 17"]])
     body = f"""<div class="hero"><div class="kicker">Học phần Mạng thế hệ sau · HUST · Đề tài 7</div><h1>Starlink từ câu hỏi gốc</h1>
 <p>Đi từ một câu hỏi đơn giản: <b>làm sao đưa Internet tới nơi không có cáp?</b> Mỗi câu trả lời làm nảy ra câu hỏi tiếp theo. Đi hết chuỗi, bạn gặp đủ năm ý trong đề của cô và hiểu vì sao Starlink làm như vậy, chứ không chỉ nhớ nó làm gì.</p>
 <div class="meta-row"><span class="chip">{len(MODS)} module</span><span class="chip">{ns} slide HUST</span><span class="chip">{nex} ví dụ có lời giải</span><span class="chip">{nq} câu quiz</span><span class="chip">khoảng {total // 60} giờ {total % 60} phút</span></div></div>
 <div class="callout warn"><div class="lbl">Đọc trước khi dùng</div>Tài liệu do công cụ AI soạn để học, không phải bài nộp. Máy đã đối chiếu số và số trang trích dẫn với sổ cái nguồn và kiểm chéo công thức bằng hai cài đặt độc lập; máy không kiểm được lập luận. Mỗi con số ghi rõ là <b>công bố</b>, <b>đo</b> hay <b>tự tính</b>. Trước khi nói với cô, hãy tự mở đúng trang nguồn.</div>
 <h2 class="sec" id="cach-hoc">Cách học</h2>
 <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
-<div class="obj"><h4>Lộ trình nhanh (khoảng 2 giờ)</h4><p>Xem slide từng module, làm quiz. Dành thời gian cho module 02, 06, 08 và 13.</p></div>
-<div class="obj"><h4>Lộ trình đầy đủ</h4><p>Đi tuần tự 01 → 13: slide, nôm na, công thức, ví dụ, công cụ tương tác, bài giảng theo câu hỏi, quiz.</p></div>
+<div class="obj"><h4>Lộ trình nhanh (khoảng 2 giờ)</h4><p>Xem slide từng module, làm quiz. Dành thời gian cho module 02, 06, 08, 15, 17 và 13.</p></div>
+<div class="obj"><h4>Lộ trình đầy đủ</h4><p>Đi tuần tự 01 → 12, rồi 14 → 17, cuối cùng ôn tập ở 13: slide, nôm na, công thức, ví dụ, công cụ tương tác, bài giảng theo câu hỏi, quiz.</p></div>
 <div class="obj"><h4>Ôn trước buổi hỏi đáp</h4><p>Module 13, <a href="ngan-hang/index.html">ngân hàng câu hỏi</a>, rồi tập mở nguồn đúng trang cho từng con số.</p></div></div>
 <h2 class="sec" id="modules">{len(MODS)} module</h2><div class="grid">{cards}</div>
 <h2 class="sec" id="nam-vung">Bảng theo dõi nắm vững</h2>
 <p class="simd">Tự cập nhật từ trình duyệt của bạn: mục tiêu đã tích ở từng module và điểm quiz lần hoàn thành gần nhất. Một module được coi là nắm vững khi tích đủ mục tiêu và quiz từ 75% trở lên. Bảng này không thay việc tự mở nguồn đúng trang.</p>
 <div id="mastery" data-mods='{mods_json}'></div>
 <h2 class="sec" id="ban-do">Bản đồ theo đề của cô</h2>{mapping}
+<h2 class="sec" id="theo-slide">Học theo bộ slide bản nộp</h2><p class="simd">Bộ slide nộp có 43 trang; bảng cho biết mỗi slide được giảng kỹ ở module nào, để ôn đúng phần mình nói.</p>{slide_map}
 <h2 class="sec" id="cong-cu">Công cụ và tài liệu</h2>
 <div class="grid"><a class="mod-card" href="ngan-hang/index.html"><div class="no">LUYỆN TẬP</div><h3>Ngân hàng câu hỏi</h3><p>{nq} câu trắc nghiệm, lọc theo module và loại câu, có giải thích, lưu tiến độ.</p><div class="go">Mở →</div></a>
 <a class="mod-card" href="thuat-ngu/index.html"><div class="no">TRA CỨU</div><h3>Thuật ngữ</h3><p>{len(GL.GLOSS)} thuật ngữ có định nghĩa, tìm không dấu.</p><div class="go">Mở →</div></a>

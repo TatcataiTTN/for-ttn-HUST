@@ -88,6 +88,20 @@ def array_factor(n, d_over_lambda, dphi_deg, theta_deg):
     if abs(math.sin(psi / 2)) < 1e-12: return 1.0
     return abs(math.sin(n * psi / 2) / (n * math.sin(psi / 2)))
 
+# ---- ngân sách đường truyền, độ sẵn sàng, TCP (module 15, 17) ----
+def shannon_mbps(b_mhz, snr_db):          # Mbit/s, giới hạn Shannon C = B·log2(1 + SNR)
+    return b_mhz * math.log2(1 + 10 ** (snr_db / 10))
+def raw_rate_mbps(n_sc, bits, n_sym, frames_per_s):   # Mbit/s, sóng mang × bit/ký hiệu × ký hiệu/khung × khung/giây
+    return n_sc * bits * n_sym * frames_per_s / 1e6
+def nines(avail_pct):                     # số chữ số 9 = −log10(1 − A)
+    return -math.log10(1 - avail_pct / 100)
+def downtime_min_year(avail_pct):         # phút mất kết nối mỗi năm, năm 365 ngày (như bảng chữ số 9 của sổ cái E15)
+    return (1 - avail_pct / 100) * 365 * 24 * 60
+def tcp_cap_bps(window_bytes, rtt_ms):    # byte/s, trần thông lượng TCP = cửa sổ / RTT (RFC 2488, mục 4.2)
+    return window_bytes / (rtt_ms / 1000)
+def bdp_bytes(rate_mbps, rtt_ms):         # byte, tích trễ × băng thông (RFC 2488, mục 2)
+    return rate_mbps * 1e6 / 8 * rtt_ms / 1000
+
 def fmt(x, nd=2):       # định dạng số kiểu Việt: dấu phẩy thập phân, dấu chấm nghìn
     s = f"{x:,.{nd}f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s

@@ -1,4 +1,4 @@
-/* Công cụ tương tác (không backend). Mỗi widget: <div class="sim" data-widget="orbit|link|array|doppler|eclipse|latency">.
+/* Công cụ tương tác (không backend). Mỗi widget: <div class="sim" data-widget="orbit|link|array|doppler|eclipse|latency|budget">.
    Kết quả có data-raw (giá trị thô) để kiểm thử tự động so với bản Python. Công thức: _shared/physics.js. */
 (function () {
   'use strict';
@@ -164,6 +164,23 @@
       var tf = d * sf * 1.47 / P.C * 1000, ts = (d * ss + 2 * h) / P.C * 1000, den = 1.47 * sf - ss;
       set(r, 'tf', tf, f(tf, 2)); set(r, 'ts', ts, f(ts, 2)); set(r, 'win', ts < tf ? 'vệ tinh' : 'sợi quang', ts < tf ? 'vệ tinh, nhanh hơn ' + f(tf - ts, 2) + ' ms' : 'sợi quang, nhanh hơn ' + f(ts - tf, 2) + ' ms');
       var ds = den > 0 ? 2 * h / den : Infinity; set(r, 'dstar', ds, isFinite(ds) ? f(ds, 0) : 'không có (sợi quang luôn nhanh hơn)'); set(r, 'geo', P.rttLbMs(35786), f(P.rttLbMs(35786), 1));
+    }
+    r.querySelectorAll('input').forEach(function (i) { i.oninput = upd; }); upd();
+  };
+
+  W.budget = function (r) {
+    r.innerHTML = '<div class="simh">Ngân sách đường truyền băng Ku và độ sẵn sàng</div><p class="simd">Từ hình học tính cự ly xiên và suy hao không gian tự do; từ băng thông kênh và tỉ số tín hiệu trên nhiễu (SNR) tính giới hạn Shannon. SNR là giả định: các nguồn đã đọc chưa có EIRP và G/T của Starlink. Ô cuối đổi độ sẵn sàng sang số chữ số 9.</p>' +
+      '<div class="row">' + slider('Độ cao h', 'h', 340, 1200, 5, 485, 'km') + slider('Góc ngẩng e', 'e', 25, 90, 1, 40, '°') +
+      '<label>Tần số <input type="number" id="f" value="12" min="1" max="100" step="0.5"> GHz</label><label>Băng thông kênh <input type="number" id="b" value="240" min="1" max="2000" step="10"> MHz</label>' +
+      slider('SNR (giả định)', 's', 0, 25, 0.1, 10, 'dB') + '<label>Độ sẵn sàng <input type="number" id="a" value="99.9" min="50" max="99.9999" step="0.01"> %</label></div>' +
+      out([['d', 'Cự ly xiên (km)'], ['fs', 'Suy hao không gian tự do, P.525 dạng (6) (dB)'], ['fx', 'Suy hao không gian tự do, hằng số chính xác (dB)'], ['c', 'Giới hạn Shannon một kênh (Mbit/s)'], ['n9', 'Số chữ số 9'], ['dt', 'Mất kết nối mỗi năm (phút)']]) +
+      '<p class="note">d = √((R+h)² − R²cos²e) − R·sin e. P.525 dạng (6): 32,4 + 20·lg f(MHz) + 20·lg d(km) [S36, tr. 5]; hằng số chính xác 32,448. Shannon: C = B·log₂(1 + SNR). Một kênh Ku của Starlink rộng 240 MHz [S02, tr. 11]; tốc độ thô 16QAM một kênh khoảng 912 Mbit/s (tự tính, module 17). Số chữ số 9 = −lg(1 − A); năm tính 365 ngày.</p>';
+    function upd() {
+      var h = +r.querySelector('#h').value, e = +r.querySelector('#e').value, fg = +r.querySelector('#f').value, b = +r.querySelector('#b').value, s = +r.querySelector('#s').value, a = +r.querySelector('#a').value;
+      r.querySelector('#h_v').textContent = h + ' km'; r.querySelector('#e_v').textContent = e + '°'; r.querySelector('#s_v').textContent = f(s, 1) + ' dB';
+      var d = P.slantRange(h, e); set(r, 'd', d, f(d, 1)); set(r, 'fs', P.fsplDb(fg, d), f(P.fsplDb(fg, d), 2)); set(r, 'fx', P.fsplExactDb(fg, d), f(P.fsplExactDb(fg, d), 2));
+      set(r, 'c', P.shannonMbps(b, s), f(P.shannonMbps(b, s), 1));
+      if (a > 0 && a < 100) { set(r, 'n9', P.nines(a), f(P.nines(a), 2)); set(r, 'dt', P.downtimeMinYear(a), f(P.downtimeMinYear(a), 1)); } else { set(r, 'n9', NaN, '–'); set(r, 'dt', NaN, '–'); }
     }
     r.querySelectorAll('input').forEach(function (i) { i.oninput = upd; }); upd();
   };
