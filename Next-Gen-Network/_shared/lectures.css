@@ -69,3 +69,9 @@ details.sol summary{cursor:pointer;color:var(--link);font-weight:600}
 .tag.hid{display:inline-block;font-size:.72rem;font-weight:700;color:var(--muted);border:1px dashed var(--muted);border-radius:999px;padding:0 8px;white-space:nowrap}
 .lslide[data-hidden] .lpic img{opacity:.92}
 details.toc:not([open]){background:var(--panel)}
+/* Câu hỏi đào sâu (từ bài của cô tới đề tài) */
+.dq{border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+.dqh{font-size:.86rem;color:var(--muted);margin-bottom:4px}.dqh b{color:var(--accent);margin-right:8px}
+.dqp{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:0 8px;font-size:.8rem}
+.dqq{font-weight:600;margin:2px 0 6px}.dqa{margin-top:6px}
+@media print{.dq{break-inside:avoid}.dq details{display:block}}

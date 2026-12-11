@@ -46,16 +46,30 @@ Nội dung: `build/content_a.py` (module 01 đến 04), `content_b.py` (05 đế
 
 ## Giảng slide cô Linh (lecture walkthrough)
 
-`vi/giang-slide/`: 50 slide quan trọng của bài 4 "Mạng thông tin quang" của cô Trương Diệu Linh (deck 166 slide, cô ẩn 13 khi trình chiếu), giữ đúng số slide gốc. Mỗi thẻ: ảnh slide, lời giảng tiếng Anh và tiếng Việt (nút EN / EN+VI / VI), mức ★★★/★★/★, "Giá trị" nối với đề tài Starlink (trích nguồn [Sxx]), 15 bài tập có lời giải ẩn, đáp số kiểm bằng sympy (build dừng nếu sai); bấm ảnh để trình chiếu toàn màn hình (← →, Home/End, Esc, F, vuốt). Bản in A4 ngang "slide trái, lời giảng phải": `data/lecture-scripts/L04-Mang-thong-tin-quang.pdf`. Làm theo chuẩn lecture walkthrough của skill build-complete-self-study-system.
+`vi/giang-slide/`: mọi bài trên trang môn học của cô Trương Diệu Linh, mỗi bài đủ mọi slide, đúng số và thứ tự của deck gốc:
 
-Slide thuộc về cô Linh (cô đăng công khai ở trang môn học); site chỉ đăng 50 trên 166 slide, kèm liên kết về trang của cô.
+| Bài | Nội dung | Slide | Bài tập kiểm bằng máy | Câu ôn tập | Câu đào sâu |
+|---|---|---|---|---|---|
+| L01 | Cơ bản về mạng | 12 | 1 | 8 | 7 |
+| L02 | IP và các giao thức chọn đường (OSPF, RIP) | 98 | 15 | 14 | 8 |
+| L02b | BGP | 53 | 4 | 13 | 7 |
+| L03 | Tầng giao vận, kiểm soát tắc nghẽn TCP | 64 | 8 | 14 | 8 |
+| L04 | Mạng thông tin quang (cô ẩn 13 slide khi trình chiếu, có nhãn) | 166 | 22 | 17 | 18 |
+| L05 | Mạng SDN | 49 | 3 | 13 | 8 |
+
+Mỗi thẻ: ảnh slide, lời giảng tiếng Anh và tiếng Việt (nút EN / EN+VI / VI), mức ★★★/★★/★ có đếm và nút lọc (Mọi slide / Từ ★★ / Chỉ ★★★), "Giá trị" nối với đề tài Starlink (trích nguồn [Sxx]), bài tập có lời giải ẩn, đáp số kiểm bằng sympy (build dừng nếu sai); bấm ảnh để trình chiếu toàn màn hình (← →, Home/End, Esc, F, vuốt; chỉ chạy qua slide đang lọc). Cuối mỗi bài: câu ôn tập trắc nghiệm (gồm câu liên hệ đề tài) và **câu hỏi đào sâu** nối ý trong slide của cô với từng bộ phận của Starlink (vệ tinh, trạm cổng, thiết bị người dùng, mạng mặt đất và PoP, điều khiển toàn hệ thống). `vi/giang-slide/dao-sau.html` gom mọi câu đào sâu, lọc theo bộ phận và theo bài. Bản in A4 ngang "slide trái, lời giảng phải": `data/lecture-scripts/*.pdf`.
+
+Câu đào sâu (`build/lectures/dao_sau.py`): mỗi câu khai các mã dòng sổ cái làm chứng cứ; khi dựng, mọi mã phải có trong sổ cái của nhóm (`starlink-technical-study/sources/so-cai`, ngoài repo), mọi [Sxx, tr. n] trong đáp án phải khớp nguồn và trang của một dòng đã khai, phép tính kiểm bằng sympy; chỗ là suy luận của nhóm thì ghi rõ. Câu trắc nghiệm được kiểm thiên lệch độ dài (đáp án đúng dài nhất ở 24% số câu, ngang mức ngẫu nhiên 25%).
+
+Slide thuộc về cô Linh (cô đăng công khai ở trang môn học); site đăng ảnh slide kèm ghi công và liên kết về trang của cô.
 
 ```bash
-python3 render_L04.py            # pptx -> PDF (LibreOffice) -> ảnh theo số slide gốc -> WebP (cần bản pptx trong 02_Tai-lieu-mon-hoc/...)
-python3 lecture_pages.py         # kiểm (thứ tự, ảnh, slide ẩn, $, chk sympy) rồi dựng trang
-python3 lectures_test.py         # Selenium: ảnh, ngôn ngữ, lời giải, trình chiếu, điện thoại 390 px, PDF
-python3 script_pdf.py            # bản in PDF (cần server 8761; nén bằng ghostscript)
+python3 render_L04.py            # L04: pptx -> PDF (LibreOffice, bỏ ẩn slide trong bản sao; vá ảnh EMF+) -> ảnh theo số slide gốc -> WebP
+python3 render_pdf_lectures.py   # L01, L02, L02b, L03, L05: PDF của cô -> ảnh WebP theo trang
+python3 lecture_pages.py         # kiểm (thứ tự, ảnh, slide ẩn, $, chk sympy, câu đào sâu đối chiếu sổ cái) rồi dựng trang
+python3 lectures_test.py         # Selenium: mọi bài (số thẻ, mức, câu ôn, câu đào sâu, ảnh, PDF), trang đào sâu (lọc), lightbox, ngôn ngữ, điện thoại 390 px
+python3 script_pdf.py            # bản in PDF mọi bài (cần server 8761; nén bằng ghostscript)
 ```
-Nội dung: `build/lectures/L04_mang_quang.py`.
+Nội dung: `build/lectures/L01_co_ban.py`, `L02_ip_dinh_tuyen.py`, `L02b_bgp.py`, `L03_tcp.py`, `L04_mang_quang.py` + `L04_them.py`, `L05_sdn.py`, `dao_sau.py`.
 
 Không lưu PDF có bản quyền trong repo. Danh mục nguồn, liên kết thật và liên kết mở đúng trang ở trang *Tài liệu tham khảo*; số trang là số trang của tệp PDF.

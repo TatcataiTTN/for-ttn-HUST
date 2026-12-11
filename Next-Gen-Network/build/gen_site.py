@@ -150,7 +150,20 @@ def refs_page():
 <ol class="reflist">{entries}</ol>"""
     write(VI / "modules" / REF_SLUG / "index.html", S.page_shell("Tài liệu tham khảo · Starlink", root, vi, body))
 
+def lecture_cites():
+    """Trích dẫn trong trang Giảng slide và câu hỏi đào sâu cũng phải có mục ở trang tham khảo."""
+    import lecture_pages as LP
+    from lectures.dao_sau import DEEP, QX
+    for lid, c in LP.CATALOGUE.items():
+        mod = LP.load(c[0])
+        if not mod: continue
+        texts = list(mod.LECTURE["intro"]) + [q[4] for q in list(getattr(mod, "QUIZ", [])) + QX.get(lid, [])]
+        for s in mod.SLIDES:
+            texts += [s["en"], s["vi"], *(s["why"] or ())] + [x for e in s["ex"] for x in (e["q"], e["qv"], e["s"], e["sv"])]
+        texts += [d["q"] + " " + d["a"] for d in DEEP.get(lid, [])]
+        for x in texts: add_cites(S.cited_in(x))
+
 if __name__ == "__main__":
     for i, m in enumerate(MODS): module_page(m, i)
-    nb = bank_page(); glossary_page(); index_page(); refs_page()
+    nb = bank_page(); glossary_page(); index_page(); lecture_cites(); refs_page()
     print(f"{len(MODS)} module, {sum(len(m['slides']) for m in MODS)} slide, {sum(len(m['examples']) for m in MODS)} ví dụ, {nb} câu hỏi, {len(GL.GLOSS)} thuật ngữ, {len(CITED)} nguồn được trích")

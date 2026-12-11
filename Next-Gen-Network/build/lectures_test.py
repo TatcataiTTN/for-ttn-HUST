@@ -25,10 +25,61 @@ def shot(d, name, full=False):
     open(os.path.join(SHOTS, name), "wb").write(base64.b64decode(d.execute_cdp_cmd("Page.captureScreenshot", {"format": "png"})["data"]))
     if full: d.execute_cdp_cmd("Emulation.clearDeviceMetricsOverride", {})
 L04 = f"{BASE}/vi/giang-slide/L04.html"
+import urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lecture_pages as LP                                  # số kỳ vọng lấy từ chính nguồn nội dung
+from lectures.dao_sau import DEEP, QX, PARTS
 
 d = drv(1400, 1000)
 d.get(f"{BASE}/vi/giang-slide/index.html"); time.sleep(1.5)
-ok(d.execute_script("return !!document.querySelector('a.mod-card[href=\"L04.html\"]')"), "trang mục lục: thiếu thẻ L04")
+for lid in LP.CATALOGUE:
+    ok(d.execute_script(f"return !!document.querySelector('a.mod-card[href=\"{lid}.html\"]')"), f"trang mục lục: thiếu thẻ {lid}")
+ok(d.execute_script("return !!document.querySelector('a.mod-card[href=\"dao-sau.html\"]')"), "trang mục lục: thiếu thẻ Câu hỏi đào sâu")
+
+# ---- mọi bài: đủ thẻ, đếm đúng, ảnh tải được, không lỗi công thức, đủ câu ôn và câu đào sâu, PDF bản in có
+for lid, c in LP.CATALOGUE.items():
+    mod = LP.load(c[0]); pages = c[1]
+    d.get(f"{BASE}/vi/giang-slide/{lid}.html"); time.sleep(2)
+    logs = [l for l in d.get_log("browser") if l["level"] == "SEVERE" and "favicon" not in l["message"]]
+    ok(not logs, f"{lid}: console có lỗi: {[l['message'][:150] for l in logs][:2]}")
+    ok(d.execute_script("return document.querySelectorAll('.lslide').length") == pages, f"{lid}: kỳ vọng {pages} thẻ slide")
+    cnt_l = d.execute_script("var c={};[].forEach.call(document.querySelectorAll('.lslide'),function(s){c[s.dataset.v]=(c[s.dataset.v]||0)+1});return c")
+    want = {str(v): sum(1 for s in mod.SLIDES if s["v"] == v) for v in (1, 2, 3)}
+    ok(all(cnt_l.get(k, 0) == want[k] for k in want), f"{lid}: đếm mức sai {cnt_l} so với {want}")
+    ok(d.execute_script("return document.querySelectorAll('.quiz .qitem').length") == len(mod.QUIZ) + len(QX.get(lid, [])), f"{lid}: số câu ôn tập sai")
+    ok(d.execute_script("return document.querySelectorAll('.dq').length") == len(DEEP.get(lid, [])), f"{lid}: số câu đào sâu sai")
+    ok(d.execute_script("return document.querySelectorAll('.lslide .tag.okt').length") == sum(len(s["ex"]) for s in mod.SLIDES), f"{lid}: số nhãn đã kiểm bằng máy sai")
+    ok(d.execute_script("return document.querySelectorAll('.katex-error').length") == 0, f"{lid}: có .katex-error")
+    ok(d.execute_script("return [].every.call(document.querySelectorAll('.tocgrid a'),function(a){return !!document.querySelector(a.getAttribute('href'))})"), f"{lid}: mục lục trỏ tới thẻ không có")
+    ok(d.execute_script("return [].every.call(document.querySelectorAll('.dq a[href^=\"#s\"]'),function(a){return !!document.querySelector(a.getAttribute('href'))})"), f"{lid}: câu đào sâu trỏ tới slide không có")
+    d.execute_script("document.querySelectorAll('img[loading=lazy]').forEach(function(i){i.loading='eager'})")
+    for _ in range(80):
+        if d.execute_script("return [].every.call(document.querySelectorAll('.lpic img'),function(i){return i.complete&&i.naturalWidth>0})"): break
+        time.sleep(0.5)
+    ok(d.execute_script("return [].every.call(document.querySelectorAll('.lpic img'),function(i){return i.complete&&i.naturalWidth>0})"), f"{lid}: có ảnh slide không tải được")
+    pdf = d.execute_script("var a=[].find.call(document.querySelectorAll('a'),function(x){return /lecture-scripts\\/.*\\.pdf$/.test(x.getAttribute('href')||'')});return a?a.href:''")
+    try: st = urllib.request.urlopen(urllib.request.Request(pdf, method="HEAD"), timeout=30).status
+    except Exception as e: st = repr(e)
+    ok(st == 200, f"{lid}: bản in PDF không tải được: {pdf} ({st})")
+    print(f"  {lid}: đã kiểm")
+
+# ---- trang tổng hợp câu hỏi đào sâu: đủ câu, lọc theo bộ phận và theo bài
+d.get(f"{BASE}/vi/giang-slide/dao-sau.html"); time.sleep(1.5)
+allq = [(lid, dd) for lid in LP.CATALOGUE for dd in DEEP.get(lid, [])]
+ok(d.execute_script("return document.querySelectorAll('.dq').length") == len(allq), "dao-sau: số câu sai")
+vis = lambda: d.execute_script("return [].filter.call(document.querySelectorAll('.dq'),function(e){return e.style.display!=='none'}).length")
+for part in PARTS:
+    d.execute_script(f"document.querySelector('#dpart [data-p=\"{part}\"]').click()"); time.sleep(0.15)
+    ok(vis() == sum(1 for _, dd in allq if dd["part"] == part), f"dao-sau: lọc bộ phận {part} sai ({vis()})")
+d.execute_script("document.querySelector('#dpart [data-p=\"tram-cong\"]').click()"); d.execute_script("document.querySelector('#dlid [data-l=\"L04\"]').click()"); time.sleep(0.15)
+ok(vis() == sum(1 for lid, dd in allq if lid == "L04" and dd["part"] == "tram-cong"), "dao-sau: lọc kết hợp bộ phận + bài sai")
+ok(d.execute_script("return [].filter.call(document.querySelectorAll('.dgh'),function(h){return h.style.display!=='none'}).length") == 1, "dao-sau: tiêu đề nhóm không ẩn theo bộ lọc")
+d.execute_script("document.querySelector('#dpart [data-p=\"\"]').click()"); d.execute_script("document.querySelector('#dlid [data-l=\"\"]').click()"); time.sleep(0.15)
+ok(vis() == len(allq), "dao-sau: bỏ lọc không hiện lại đủ")
+ok(d.execute_script("return document.querySelectorAll('.dq a.cite').length") > 40, "dao-sau: trích dẫn chưa thành liên kết")
+ok(d.execute_script("return document.querySelectorAll('.katex-error').length") == 0, "dao-sau: có .katex-error")
+d.execute_script("document.querySelectorAll('.dq details').forEach(function(x){x.open=true})"); time.sleep(0.5)
+shot(d, "05-dao-sau.png")
 d.get(L04); time.sleep(2.5)
 logs = [l for l in d.get_log("browser") if l["level"] == "SEVERE" and "favicon" not in l["message"]]
 ok(not logs, f"console có lỗi: {[l['message'][:150] for l in logs][:2]}")
@@ -37,7 +88,7 @@ cnt = d.execute_script("var c={};[].forEach.call(document.querySelectorAll('.lsl
 leg = d.find_element("css selector", ".legend").text
 ok(all(f": {cnt[k]}" in leg for k in ("1", "2", "3")), f"chú giải đếm sai: {leg[:120]} so với {cnt}")
 ok(d.execute_script("return document.querySelectorAll('.tag.hid').length") == 13, "kỳ vọng 13 nhãn slide cô ẩn")
-ok(d.execute_script("return document.querySelectorAll('.quiz .qitem').length") == 10, "kỳ vọng 10 câu ôn tập")
+ok(d.execute_script("return document.querySelectorAll('.quiz .qitem').length") == len(LP.load("L04_mang_quang").QUIZ) + len(QX["L04"]), "L04: số câu ôn tập sai")
 def shown(): return d.execute_script("return [].filter.call(document.querySelectorAll('.lslide'),function(s){return s.style.display!=='none'}).length")
 d.execute_script("document.querySelector('#filt [data-m=\"2\"]').click()"); time.sleep(0.2); ok(shown() == cnt["2"] + cnt["3"], f"lọc Từ ★★: {shown()}")
 d.execute_script("document.querySelector('#filt [data-m=\"3\"]').click()"); time.sleep(0.2); ok(shown() == cnt["3"], f"lọc Chỉ ★★★: {shown()}")
@@ -58,7 +109,6 @@ ok(d.execute_script("return [].every.call(document.querySelectorAll('.tocgrid a'
 ok(d.execute_script("return document.querySelectorAll('.lslide .tag.okt').length") == 22, "kỳ vọng 22 nhãn đã kiểm bằng máy")
 ok(d.execute_script("return document.querySelectorAll('a.cite').length") > 20, "trích dẫn [Sxx] chưa thành liên kết")
 shot(d, "01-dau-trang.png")
-import urllib.request
 pdf = d.execute_script("var a=[].find.call(document.querySelectorAll('a'),function(x){return /lecture-scripts\\/.*\\.pdf$/.test(x.getAttribute('href')||'')});return a?a.href:''")
 ok(bool(pdf) and urllib.request.urlopen(urllib.request.Request(pdf, method="HEAD"), timeout=30).status == 200, f"bản in PDF không tải được: {pdf}")
 # ngôn ngữ
