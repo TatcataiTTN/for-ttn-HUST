@@ -18,8 +18,9 @@ function openAll(open){ sols().forEach(function(d){ if(open) d.setAttribute('ope
 
 /* ---- slide viewer ---- */
 function initViewer(){
-  var pics = [].slice.call(document.querySelectorAll('a.lpic')), N = pics.length;
+  var all = [].slice.call(document.querySelectorAll('a.lpic')), pics = all, N = all.length;
   if(!N) return;
+  function visible(){ return all.filter(function(a){ var s = a.closest('.lslide'); return !s || s.style.display !== 'none'; }); }   // chỉ các slide đang hiện theo bộ lọc
   var box = null, img, cap, cnt, prev, next, fs, open = null, cur = 0, start = 0, lastFocus = null, tx = null, ty = null;
   function el(tag, cls, label, text){ var e = document.createElement(tag); e.className = cls; if(label){ e.setAttribute('aria-label', label); e.title = label; } if(text) e.textContent = text; if(tag === 'button') e.type = 'button'; return e; }
   function build(){
@@ -63,9 +64,9 @@ function initViewer(){
       else (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
     }catch(e){}
   }
-  pics.forEach(function(a, i){
-    a.title = 'Click to view the slides full screen (← → to move)';
-    a.addEventListener('click', function(e){ if(e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); show(i); });
+  all.forEach(function(a){
+    a.title = 'Bấm để xem toàn màn hình (← → chuyển slide)';
+    a.addEventListener('click', function(e){ if(e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); pics = visible(); N = pics.length; show(Math.max(0, pics.indexOf(a))); });
   });
   document.addEventListener('keydown', function(e){
     if(!box || box.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -89,6 +90,12 @@ document.addEventListener('DOMContentLoaded', function(){
   mark(root.getAttribute('data-lang') || 'both');
   [].forEach.call(document.querySelectorAll('[data-lang-set]'), function(b){
     b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-set')); });
+  });
+  var f = document.getElementById('filt');                                    // lọc theo mức: Mọi slide / Từ ★★ / Chỉ ★★★
+  if(f) f.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return; var m = +b.getAttribute('data-m');
+    [].forEach.call(f.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); });
+    [].forEach.call(document.querySelectorAll('.lslide[data-v], .tocgrid a[data-v]'), function(s){ s.style.display = (+s.getAttribute('data-v') >= m) ? '' : 'none'; });
   });
   var all = document.getElementById('solall');
   if(all) all.addEventListener('click', function(){ openAll(sols().some(function(d){ return !d.open; })); });

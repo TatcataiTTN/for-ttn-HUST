@@ -62,3 +62,10 @@ details.sol summary{cursor:pointer;color:var(--link);font-weight:600}
 .langfab{right:78px}
 @media (max-width:860px){.langfab{right:70px}}
 .tag.okt{font-size:.72rem}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.filt button{font:inherit;font-size:.9rem;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:4px 14px;cursor:pointer}
+.filt button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.legend .lvl{margin-right:4px}
+.tag.hid{display:inline-block;font-size:.72rem;font-weight:700;color:var(--muted);border:1px dashed var(--muted);border-radius:999px;padding:0 8px;white-space:nowrap}
+.lslide[data-hidden] .lpic img{opacity:.92}
+details.toc:not([open]){background:var(--panel)}

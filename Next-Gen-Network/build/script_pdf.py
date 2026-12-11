@@ -5,7 +5,8 @@ import base64, pathlib, shutil, subprocess, sys, time
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 ROOT = pathlib.Path(__file__).resolve().parents[1]; OUT = ROOT / "data" / "lecture-scripts"; BASE = "http://127.0.0.1:8761/vi/giang-slide/"
-NAMES = {"L04": "L04-Mang-thong-tin-quang"}
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import lecture_pages as LP
+NAMES = {lid: c[3] for lid, c in LP.CATALOGUE.items() if LP.load(c[0])}   # mọi bài đã soạn
 FOOT = '<div style="font:8px Arial;width:100%;text-align:center;color:#666"><span class="title"></span> &nbsp;·&nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'
 o = Options()
 for a in ("--headless=new", "--no-sandbox", "--disable-gpu", "--window-size=1400,1000"): o.add_argument(a)
